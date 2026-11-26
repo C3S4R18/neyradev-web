@@ -1776,8 +1776,10 @@ function App() {
         </div>
 
         <div className="hidden lg:block lg:col-span-5 relative">
-          <div className="aspect-square rounded-[28px] overflow-hidden border border-veil/[0.08] bg-page-alt shadow-[0_1px_2px_rgba(14,13,20,0.06),0_24px_48px_-24px_rgba(46,16,101,0.3)]">
-            <img src="/mi-foto.webp" alt="César Neyra" width="512" height="512" fetchPriority="high" className="w-full h-full object-cover" />
+          {/* Retrato 3:4 (la foto original es vertical): el recuadro del nombre
+              queda sobre la camisa y no tapa la cara. */}
+          <div className="aspect-[3/4] max-h-[min(72vh,640px)] mx-auto rounded-[28px] overflow-hidden border border-veil/[0.08] bg-page-alt shadow-[0_1px_2px_rgba(14,13,20,0.06),0_24px_48px_-24px_rgba(46,16,101,0.3)]">
+            <img src="/mi-foto-retrato.webp" alt="César Neyra" width="768" height="1024" fetchPriority="high" className="w-full h-full object-cover object-top" />
           </div>
           <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface/80 backdrop-blur-xl backdrop-saturate-150 border border-veil/[0.06]">
             <div className="min-w-0">

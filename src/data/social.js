@@ -2,7 +2,7 @@
 // (para los datos estructurados JSON-LD) y Node no puede importar un .jsx.
 export const SOCIAL_LINKS = {
   github: "https://github.com/NeyraDev",
-  linkedin: "https://www.linkedin.com/in/cesarneyra/",
+  linkedin: "https://www.linkedin.com/in/neyradev/",
   instagram: "https://www.instagram.com/neyradev/",
   whatsapp: "https://wa.me/51947327420",
 };

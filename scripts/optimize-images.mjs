@@ -73,18 +73,19 @@ for (const file of readdirSync(DIR).filter((f) => /\.(png|jpe?g)$/i.test(f))) {
 // ahí salen todas las versiones. Si el script leyera y escribiera el mismo
 // archivo, cada ejecución recortaría sobre lo ya recortado.
 //
-// Recorte cuadrado pensado para un retrato vertical tipo carnet: el lado mide
-// el 84% del ancho y arranca al 5% de la altura. Así la cara queda centrada en
-// el círculo con margen sobre el pelo. Un `fit: "cover"` a secas recorta por el
-// centro geométrico, que en un retrato vertical cae en el pecho y decapita.
+// Recorte cuadrado pensado para un retrato vertical tipo carnet (3:4): el
+// lado es todo el ancho y arranca al 2% de la altura. Así entra el pelo entero
+// y la cara queda centrada también en los avatares redondos. Un `fit: "cover"`
+// a secas recorta por el centro geométrico, que en un retrato vertical cae en
+// el pecho y decapita.
 const PHOTO_SRC = "assets-src/mi-foto.png";
 const photoBefore = statSync(PHOTO_SRC).size;
 
 const meta = await sharp(PHOTO_SRC).metadata();
-const side = Math.min(Math.round(meta.width * 0.84), meta.width, meta.height);
+const side = Math.min(meta.width, meta.height);
 const cuadrado = sharp(PHOTO_SRC).extract({
   left: Math.round((meta.width - side) / 2),
-  top: Math.min(Math.round(meta.height * 0.05), meta.height - side),
+  top: Math.min(Math.round(meta.height * 0.02), meta.height - side),
   width: side,
   height: side,
 });
@@ -97,9 +98,14 @@ if (!DRY) writeFileSync("public/mi-foto.webp", photoWebp);
 const favicon = await cuadrado.clone().resize(128, 128).png({ compressionLevel: 9, palette: true, quality: 85, effort: 9 }).toBuffer();
 if (!DRY) writeFileSync("public/mi-foto.png", favicon);
 
+// Versión vertical 3:4 para la tarjeta grande del inicio: en cuadrado, el
+// recuadro con el nombre tapaba la barbilla. Anclada arriba para no cortar pelo.
+const portrait = await sharp(PHOTO_SRC).resize(768, 1024, { fit: "cover", position: "top" }).webp({ quality: 85 }).toBuffer();
+if (!DRY) writeFileSync("public/mi-foto-retrato.webp", portrait);
+
 before += photoBefore;
-after += photoWebp.length + favicon.length;
-rows.push({ file: "mi-foto (webp+favicon)", before: photoBefore, after: photoWebp.length + favicon.length });
+after += photoWebp.length + favicon.length + portrait.length;
+rows.push({ file: "mi-foto (webp+favicon+retrato)", before: photoBefore, after: photoWebp.length + favicon.length + portrait.length });
 
 // Imagen para redes sociales: Open Graph pide 1200x630, no una foto cuadrada.
 const avatar = await cuadrado.clone().resize(260, 260).png().toBuffer();
