@@ -5,7 +5,7 @@ import { loadLocale } from "../i18n/loaders";
 // Las claves que App.jsx usa para enlazar cada bloque de datos con sus textos.
 // Si alguien renombra una clave en un sitio y no en el otro, la interfaz pinta
 // "undefined" y no se nota hasta que un visitante lo ve.
-const PROJECT_KEYS = ["ruag", "jormard", "aldia", "esaf", "cinnamo", "led", "spin", "jornada", "ssoma"];
+const PROJECT_KEYS = ["ruag", "jornada", "ssoma", "numerixy", "stikmotion", "jormard", "aldia", "esaf", "cinnamo", "led", "spin"];
 const PLAN_KEYS = ["web", "app", "fullstack"];
 const TIER_KEYS = ["webInfo", "webDyn", "webShop", "appBasic", "appInter", "appComplex", "fsStart", "fsPro", "fsEnterprise"];
 const SERVICE_KEYS = ["backend", "mobile", "web"];
@@ -27,7 +27,7 @@ describe.each(LANGUAGES.map((l) => l.code))("idioma %s", (code) => {
     expect(t.seo.description.length).toBeGreaterThan(50);
   });
 
-  it("cubre los 10 proyectos", () => {
+  it("cubre todos los proyectos", () => {
     for (const key of PROJECT_KEYS) {
       expect(t.projects.items[key], `falta el proyecto ${key}`).toBeTruthy();
       expect(t.projects.items[key].subtitle).toBeTruthy();

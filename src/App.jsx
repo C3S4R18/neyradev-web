@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { FaAndroid, FaDatabase, FaGamepad, FaGithub, FaInstagram, FaLaptopCode, FaLinkedin, FaMobileAlt, FaNodeJs, FaReact, FaServer, FaWhatsapp } from "react-icons/fa";
-import { SiFirebase, SiKotlin, SiMysql, SiNextdotjs, SiPhp, SiPostgresql, SiSupabase, SiTailwindcss, SiTypescript, SiVercel } from "react-icons/si";
+import { SiFirebase, SiGoogledrive, SiJetpackcompose, SiKotlin, SiMysql, SiNextdotjs, SiPhp, SiPostgresql, SiSupabase, SiTailwindcss, SiTypescript, SiVercel, SiWhatsapp } from "react-icons/si";
 // Iconos de interfaz en trazo (Lucide): un solo estilo en toda la web.
 // Los logos de marcas siguen saliendo de Si/Fa.
 import { LuArrowRight, LuArrowUp, LuArrowUpRight, LuCheck, LuChevronDown, LuChevronLeft, LuChevronRight, LuDownload, LuImages, LuMenu, LuMessageCircle, LuMoon, LuSend, LuSun, LuTrendingUp, LuX } from "react-icons/lu";
@@ -147,6 +147,50 @@ const PROJECTS_META = [
     ], // /img-proyectos/ssoma-*.png
     stack: ["Next.js", "TypeScript", "Supabase Storage", "Tailwind CSS"],
     techStackIcons: [<SiNextdotjs key="next" />, <SiTypescript key="ts" />, <SiSupabase key="supa" />, <SiTailwindcss key="tw" />],
+  },
+  // Apps propias, aún sin ficha pública en Google Play (2026-11): por eso
+  // llevan "En desarrollo". Las capturas salen de sus videos promocionales.
+  {
+    key: "numerixy",
+    title: "Numerixy",
+    category: "movil",
+    badge: "wip",
+    link: "#",
+    cover: "/img-proyectos/numerixy-banner.webp",
+    gallery: [
+      "/img-proyectos/numerixy-banner.webp",
+      "/img-proyectos/numerixy-1.webp",
+      "/img-proyectos/numerixy-2.webp",
+      "/img-proyectos/numerixy-3.webp",
+      "/img-proyectos/numerixy-4.webp",
+      "/img-proyectos/numerixy-5.webp",
+      "/img-proyectos/numerixy-6.webp",
+      "/img-proyectos/numerixy-7.webp",
+      "/img-proyectos/numerixy-8.webp",
+    ],
+    stack: ["Kotlin", "Jetpack Compose", "Firebase Auth & Firestore", "DataStore", "Lottie"],
+    techStackIcons: [<SiKotlin key="kt" />, <SiJetpackcompose key="compose" />, <SiFirebase key="fb" />, <FaGamepad key="game" />],
+  },
+  {
+    key: "stikmotion",
+    title: "Stikmotion",
+    category: "movil",
+    badge: "wip",
+    link: "https://stikmotion.vercel.app",
+    cover: "/img-proyectos/stikmotion-banner.webp",
+    gallery: [
+      "/img-proyectos/stikmotion-banner.webp",
+      "/img-proyectos/stikmotion-1.webp",
+      "/img-proyectos/stikmotion-2.webp",
+      "/img-proyectos/stikmotion-3.webp",
+      "/img-proyectos/stikmotion-4.webp",
+      "/img-proyectos/stikmotion-5.webp",
+      "/img-proyectos/stikmotion-6.webp",
+      "/img-proyectos/stikmotion-7.webp",
+      "/img-proyectos/stikmotion-8.webp",
+    ],
+    stack: ["Kotlin", "Jetpack Compose", "ML Kit", "Google Drive API", "WorkManager"],
+    techStackIcons: [<SiKotlin key="kt" />, <SiJetpackcompose key="compose" />, <SiGoogledrive key="drive" />, <SiWhatsapp key="wa" />],
   },
   {
     key: "jormard",
