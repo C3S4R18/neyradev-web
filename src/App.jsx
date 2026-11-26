@@ -136,7 +136,7 @@ const PROJECTS_META = [
     title: "Ruag SSOMA Files",
     category: "web",
     badge: "corporate",
-    link: "#",
+    link: "#",  
     gallery: [
       "/img-proyectos/Banner-SsomaFiles.webp",
       "/img-proyectos/SsomaFiles-Web-Pwa.webp",
