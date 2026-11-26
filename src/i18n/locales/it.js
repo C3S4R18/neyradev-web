@@ -25,7 +25,6 @@ export default {
 
   hero: {
     badge: "OPEN TO WORK",
-    greeting: "👋 Ciao, sono",
     roles: ["Ingegnere del software", "Sviluppatore Full Stack", "Specialista Web e Mobile"],
     titleLine: "Creo software",
     titleAccent: "Intelligente",
@@ -33,11 +32,11 @@ export default {
     specialtiesIntro: "Specializzato in",
     specialties: ["Scalabilità", "Sicurezza", "Esperienza utente"],
     ctaCV: "Scarica il CV",
+    cvDone: "Scaricato",
     ctaPortfolio: "Vedi il portfolio",
     stats: {
       years: "Anni di esp.",
       projects: "Progetti riusciti",
-      clients: "Clienti soddisfatti",
     },
   },
 
@@ -403,19 +402,6 @@ export default {
       quote: "Chiedi un preventivo ora",
       services: "I miei servizi",
       pricing: "Vedi piani e prezzi",
-    },
-  },
-
-  cv: {
-    progress: "Avanzamento",
-    integrity: "System Integrity: 100%",
-    done: "DOWNLOAD COMPLETATO!",
-    themes: {
-      dev: ["npm install experience...", "git commit -m 'Senior Skills'", "Ottimizzazione delle build React...", "Compilazione di TypeScript...", "Deploy in produzione..."],
-      kratos: ["Affilatura dell'Ascia Leviatano...", "Evocazione dell'ira spartana...", "Sconfitta dei bug mitologici...", "Apertura dello scrigno leggendario...", "Ragnarök fermato."],
-      mario: ["Ingresso nel tubo...", "Raccolta di 100 monete...", "Salto sopra i bug...", "Salvataggio del codice...", "Power-up ottenuto!"],
-      tlou: ["Scansione dell'ambiente...", "Creazione di soluzioni...", "Elusione degli errori infetti...", "Ricerca della luce...", "Sincronizzazione della rete..."],
-      cyber: ["Hacking del mainframe...", "Aggiramento dei firewall...", "Caricamento del codice neurale...", "Decrittazione dei dati...", "Connessione stabilita."],
     },
   },
 

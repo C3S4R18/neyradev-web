@@ -105,17 +105,15 @@ rows.push({ file: "mi-foto (webp+favicon)", before: photoBefore, after: photoWeb
 const avatar = await cuadrado.clone().resize(260, 260).png().toBuffer();
 const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0a0420"/><stop offset="55%" stop-color="#1a0b3d"/><stop offset="100%" stop-color="#030014"/>
-    </linearGradient>
     <clipPath id="round"><circle cx="290" cy="315" r="130"/></clipPath>
   </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <circle cx="290" cy="315" r="138" fill="none" stroke="#a855f7" stroke-width="6"/>
+  <!-- Mismos colores que la web en modo oscuro: fondo #0B0A10 y un solo acento. -->
+  <rect width="1200" height="630" fill="#0B0A10"/>
+  <circle cx="290" cy="315" r="137" fill="none" stroke="#7C3AED" stroke-width="4"/>
   <image href="data:image/png;base64,${avatar.toString("base64")}" x="160" y="185" width="260" height="260" clip-path="url(#round)"/>
-  <text x="480" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="66" font-weight="700" fill="#ffffff">César Neyra</text>
-  <text x="480" y="335" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="600" fill="#c084fc">Ingeniero de Software Full Stack</text>
-  <text x="480" y="402" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#9ca3af">Next.js · Kotlin · Supabase · Sistemas escalables</text>
+  <text x="480" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="66" font-weight="600" fill="#F4F4F6">César Neyra</text>
+  <text x="480" y="335" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="600" fill="#A78BFA">Ingeniero de Software Full Stack</text>
+  <text x="480" y="402" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#A3A2B3">Next.js · Kotlin · Supabase · Sistemas escalables</text>
 </svg>`;
 const og = await sharp(Buffer.from(card)).png({ compressionLevel: 9 }).toBuffer();
 if (!DRY) writeFileSync("public/og-image.png", og);

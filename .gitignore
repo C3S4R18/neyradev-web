@@ -29,3 +29,7 @@ dist-ssr
 # Variables de entorno locales (.env.example sí se versiona)
 .env
 .env.local
+
+# Salidas de herramientas (grafo de graphify, capturas de Playwright)
+graphify-out/
+.playwright-mcp/

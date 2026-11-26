@@ -25,7 +25,6 @@ export default {
 
   hero: {
     badge: "OPEN TO WORK",
-    greeting: "👋 Hi, I'm a",
     roles: ["Software Engineer", "Full Stack Developer", "Web & Mobile Specialist"],
     titleLine: "I Build Smart",
     titleAccent: "Software",
@@ -33,11 +32,11 @@ export default {
     specialtiesIntro: "Specialised in",
     specialties: ["Scalability", "Security", "User Experience"],
     ctaCV: "Download CV",
+    cvDone: "Downloaded",
     ctaPortfolio: "View Portfolio",
     stats: {
       years: "Years Exp.",
       projects: "Successful Projects",
-      clients: "Satisfied Clients",
     },
   },
 
@@ -403,19 +402,6 @@ export default {
       quote: "Get a quote now",
       services: "My services",
       pricing: "See plans and pricing",
-    },
-  },
-
-  cv: {
-    progress: "Progress",
-    integrity: "System Integrity: 100%",
-    done: "DOWNLOAD COMPLETE!",
-    themes: {
-      dev: ["npm install experience...", "git commit -m 'Senior Skills'", "Optimising React builds...", "Compiling TypeScript...", "Deploying to production..."],
-      kratos: ["Sharpening the Leviathan Axe...", "Summoning Spartan rage...", "Slaying mythological bugs...", "Opening legendary chest...", "Ragnarök halted."],
-      mario: ["Entering the pipe...", "Collecting 100 coins...", "Jumping over bugs...", "Rescuing the code...", "Power-up acquired!"],
-      tlou: ["Scanning the surroundings...", "Crafting solutions...", "Avoiding infected errors...", "Searching for the light...", "Syncing network..."],
-      cyber: ["Hacking the mainframe...", "Bypassing firewalls...", "Uploading neural code...", "Decrypting data...", "Connection established."],
     },
   },
 

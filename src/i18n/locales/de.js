@@ -25,7 +25,6 @@ export default {
 
   hero: {
     badge: "OPEN TO WORK",
-    greeting: "👋 Hallo, ich bin",
     roles: ["Software-Ingenieur", "Full-Stack-Entwickler", "Web- & Mobile-Spezialist"],
     titleLine: "Ich entwickle intelligente",
     titleAccent: "Software",
@@ -33,11 +32,11 @@ export default {
     specialtiesIntro: "Spezialisiert auf",
     specialties: ["Skalierbarkeit", "Sicherheit", "Benutzererlebnis"],
     ctaCV: "Lebenslauf herunterladen",
+    cvDone: "Heruntergeladen",
     ctaPortfolio: "Portfolio ansehen",
     stats: {
       years: "Jahre Erfahrung",
       projects: "Erfolgreiche Projekte",
-      clients: "Zufriedene Kunden",
     },
   },
 
@@ -403,19 +402,6 @@ export default {
       quote: "Jetzt Angebot anfragen",
       services: "Meine Leistungen",
       pricing: "Pakete und Preise ansehen",
-    },
-  },
-
-  cv: {
-    progress: "Fortschritt",
-    integrity: "System Integrity: 100%",
-    done: "DOWNLOAD ABGESCHLOSSEN!",
-    themes: {
-      dev: ["npm install experience...", "git commit -m 'Senior Skills'", "React-Builds werden optimiert...", "TypeScript wird kompiliert...", "Deployment in die Produktion..."],
-      kratos: ["Leviathan-Axt wird geschärft...", "Spartanischer Zorn wird beschworen...", "Mythologische Bugs werden besiegt...", "Legendäre Truhe wird geöffnet...", "Ragnarök gestoppt."],
-      mario: ["Eintritt in die Röhre...", "100 Münzen werden gesammelt...", "Über Bugs springen...", "Der Code wird gerettet...", "Power-up erhalten!"],
-      tlou: ["Umgebung wird gescannt...", "Lösungen werden gecraftet...", "Infizierte Fehler werden umgangen...", "Suche nach dem Licht...", "Netzwerk wird synchronisiert..."],
-      cyber: ["Mainframe wird gehackt...", "Firewalls werden umgangen...", "Neuronaler Code wird hochgeladen...", "Daten werden entschlüsselt...", "Verbindung hergestellt."],
     },
   },
 

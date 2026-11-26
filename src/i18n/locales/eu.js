@@ -29,7 +29,6 @@ export default {
 
   hero: {
     badge: "OPEN TO WORK",
-    greeting: "👋 Kaixo, ni naiz",
     roles: ["Software ingeniaria", "Full Stack garatzailea", "Web eta mugikorretako espezialista"],
     titleLine: "Software adimenduna",
     titleAccent: "sortzen dut",
@@ -37,11 +36,11 @@ export default {
     specialtiesIntro: "Espezializatua:",
     specialties: ["Eskalagarritasuna", "Segurtasuna", "Erabiltzaile-esperientzia"],
     ctaCV: "CVa deskargatu",
+    cvDone: "Deskargatuta",
     ctaPortfolio: "Portfolioa ikusi",
     stats: {
       years: "Urte esperientzia",
       projects: "Proiektu arrakastatsu",
-      clients: "Bezero pozik",
     },
   },
 
@@ -407,19 +406,6 @@ export default {
       quote: "Aurrekontua eskatu orain",
       services: "Nire zerbitzuak",
       pricing: "Planak eta prezioak ikusi",
-    },
-  },
-
-  cv: {
-    progress: "Aurrerapena",
-    integrity: "System Integrity: 100%",
-    done: "DESKARGA OSATUTA!",
-    themes: {
-      dev: ["npm install experience...", "git commit -m 'Senior Skills'", "React build-ak optimizatzen...", "TypeScript konpilatzen...", "Produkziora hedatzen..."],
-      kratos: ["Leviatan aizkora zorrozten...", "Espartar haserrea deitzen...", "Bug mitologikoak garaitzen...", "Kutxa legendarioa irekitzen...", "Ragnarök geldituta."],
-      mario: ["Hodira sartzen...", "100 txanpon biltzen...", "Bug-en gainetik salto egiten...", "Kodea erreskatatzen...", "Power-up lortuta!"],
-      tlou: ["Ingurua eskaneatzen...", "Konponbideak sortzen...", "Akats kutsatuak saihesten...", "Argia bilatzen...", "Sarea sinkronizatzen..."],
-      cyber: ["Mainframe-a hackeatzen...", "Suebakiak saihesten...", "Kode neuronala igotzen...", "Datuak deszifratzen...", "Konexioa ezarrita."],
     },
   },
 

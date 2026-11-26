@@ -12,69 +12,108 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: 3 0 20;
-  --page-alt: 5 2 20;
-  --surface: 10 10 26;
-  --surface-deep: 15 12 41;
-  --ink: 255 255 255;
-  --ink-soft: 156 163 175;
-  /* gray-500 daba 4,1:1 sobre el fondo; esto sube a ~6:1 sin cambiar el tono. */
-  --ink-faint: 138 143 158;
+  --page: 11 10 16;
+  --page-alt: 15 14 21;
+  --surface: 21 20 28;
+  --surface-deep: 21 20 28;
+  --ink: 244 244 246;
+  --ink-soft: 163 162 179;
+  /* 5,8:1 sobre --page: pasa AA incluso a 11px. */
+  --ink-faint: 139 138 156;
   --veil: 255 255 255;
-  --grid-line: 255 255 255;
-  --noise-opacity: 0.2;
+  /* Relleno #7C3AED con texto blanco: 5,7:1. Texto violeta #A78BFA: 7:1. */
+  --accent: 124 58 237;
+  --accent-hover: 109 40 217;
+  --accent-ink: 167 139 250;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --page: 249 249 253;
-  --page-alt: 241 240 250;
+  --page: 250 250 251;
+  --page-alt: 244 244 247;
   --surface: 255 255 255;
   --surface-deep: 255 255 255;
-  --ink: 17 15 32;
-  --ink-soft: 74 71 99;
-  --ink-faint: 113 110 138;
-  --veil: 17 15 32;
-  --grid-line: 17 15 32;
-  --noise-opacity: 0.06;
+  --ink: 14 13 20;
+  --ink-soft: 85 84 106;
+  /* 4,8:1 sobre --page. */
+  --ink-faint: 110 109 130;
+  --veil: 14 13 20;
+  /* #6D28D9: 7:1 sobre blanco, sirve igual para relleno y para texto. */
+  --accent: 109 40 217;
+  --accent-hover: 91 33 182;
+  --accent-ink: 109 40 217;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 body {
   background-color: rgb(var(--page));
   color: rgb(var(--ink));
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* --- ACENTOS EN MODO CLARO ---
-   Los tonos 300/400 de Tailwind están pensados para fondo oscuro: sobre blanco
-   dan 1,7:1 - 2,5:1 y son ilegibles. En claro los bajamos a 700/800, que pasan
-   4,5:1 sin cambiar el color de marca.
+/* --- ENTRADAS ---
+   En CSS y no en JS: terminan aunque el hilo principal esté ocupado, y el
+   estado final (visible) no depende de que corra requestAnimationFrame.
+   Las salidas, más rápidas, las hace framer-motion con AnimatePresence. */
+@keyframes enter-pop {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes enter-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes enter-sheet {
+  from { transform: translateY(100%); }
+}
+@keyframes enter-fade {
+  from { opacity: 0; }
+}
+.anim-pop { animation: enter-pop 220ms var(--ease-out) both; }
+.anim-rise { animation: enter-rise 260ms var(--ease-out) both; }
+.anim-fade { animation: enter-fade 200ms var(--ease-out) both; }
+.anim-sheet { animation: enter-sheet 340ms var(--ease-drawer) both; }
+/* Modal: hoja desde abajo en móvil, aparición centrada en escritorio. */
+.anim-modal { animation: enter-sheet 340ms var(--ease-drawer) both; }
+@media (min-width: 640px) {
+  .anim-modal { animation: enter-pop 220ms var(--ease-out) both; }
+}
 
-   `.force-dark` marca las superficies que son oscuras en los dos temas (la
-   consola de arranque, el instalador del CV, el visor de la galería). Ahí se
-   restauran los tonos claros: dos clases ganan en especificidad a una. */
-:root[data-theme="light"] .text-purple-200 { color: #6b21a8; }
-:root[data-theme="light"] .text-purple-300 { color: #7e22ce; }
-:root[data-theme="light"] .text-purple-400 { color: #7e22ce; }
-:root[data-theme="light"] .text-purple-500 { color: #9333ea; }
-:root[data-theme="light"] .text-cyan-300 { color: #0e7490; }
-:root[data-theme="light"] .text-cyan-400 { color: #0e7490; }
-:root[data-theme="light"] .text-cyan-500 { color: #0891b2; }
-:root[data-theme="light"] .text-blue-300 { color: #1d4ed8; }
-:root[data-theme="light"] .text-blue-400 { color: #1d4ed8; }
-:root[data-theme="light"] .text-fuchsia-400 { color: #a21caf; }
-:root[data-theme="light"] .text-pink-400 { color: #be185d; }
-:root[data-theme="light"] .text-indigo-400 { color: #4338ca; }
-:root[data-theme="light"] .text-violet-400 { color: #6d28d9; }
+/* Chat: hoja en móvil; en escritorio crece desde el botón, abajo a la derecha. */
+.anim-chat { animation: enter-sheet 340ms var(--ease-drawer) both; }
+@media (min-width: 640px) {
+  .anim-chat { animation: enter-pop 200ms var(--ease-out) both; transform-origin: bottom right; }
+}
+
+/* Tarjetas grandes: el 0,97 de un botón se nota demasiado en algo de 400 px. */
+.card-lift {
+  transition: transform 160ms var(--ease-out), border-color 200ms ease, box-shadow 200ms ease;
+}
+.card-lift:active { transform: scale(0.99); }
+
+/* Pulsar: respuesta inmediata al tocar, sin crecer al pasar el ratón. */
+.press {
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.press:active { transform: scale(0.97); }
+
+/* Bordes del carrusel de filtros en móvil: avisa de que hay más a la derecha. */
+.fade-x {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* --- ESTADO EN MODO CLARO ---
+   Verde y rojo de Tailwind (400) están pensados para fondo oscuro: sobre
+   blanco no llegan a 4,5:1. Solo los usa la confirmación del formulario. */
 :root[data-theme="light"] .text-green-400 { color: #15803d; }
 :root[data-theme="light"] .text-red-400 { color: #b91c1c; }
-:root[data-theme="light"] .text-yellow-400 { color: #b45309; }
-
-:root[data-theme="light"] .force-dark .text-purple-500 { color: #a855f7; }
-:root[data-theme="light"] .force-dark .text-cyan-400 { color: #22d3ee; }
-:root[data-theme="light"] .force-dark .text-green-400 { color: #4ade80; }
-:root[data-theme="light"] .force-dark .text-yellow-400 { color: #facc15; }
-:root[data-theme="light"] .force-dark .text-red-400 { color: #f87171; }
 
 /* --- PANTALLA DE ENTRADA ---
    Animaciones en CSS, no en JS: la pantalla se quita con un temporizador, así
@@ -112,92 +151,27 @@ body {
    anillo no aparece al hacer clic con el ratón. */
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #a855f7 !important;
+  outline: 2px solid rgb(var(--accent-ink)) !important;
   outline-offset: 3px;
-  border-radius: 4px;
 }
+/* Los campos de texto llevan su propio anillo (borde + halo) al enfocarse. */
 
-/* --- MEZCLAS QUE DEPENDEN DEL TEMA ---
-   `difference` y `screen` solo funcionan sobre fondo oscuro. Sobre blanco,
-   `difference` convertía el anillo morado del cursor en verde fosforito y
-   `screen` hacía desaparecer el halo que sigue al ratón. */
-.cursor-ring { mix-blend-mode: difference; }
-.pointer-glow { mix-blend-mode: screen; }
-
-:root[data-theme="light"] .cursor-ring {
-  mix-blend-mode: normal;
-  border-color: #9333ea;
-  box-shadow: 0 0 12px rgb(147 51 234 / 0.35);
-}
-:root[data-theme="light"] .pointer-glow {
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-}
-
-/* Grano de fondo (SVG inline: sin depender de un host externo) */
-.bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-}
-
-/* Efecto de Grid Futurista en el fondo */
-.bg-grid {
-  background-size: 50px 50px;
-  background-image: linear-gradient(to right, rgb(var(--grid-line) / 0.05) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgb(var(--grid-line) / 0.05) 1px, transparent 1px);
-  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-}
-
-/* Scrollbar personalizada */
-::-webkit-scrollbar {
-  width: 10px;
-}
-::-webkit-scrollbar-track {
-  background: rgb(var(--page));
-}
+/* Barras de desplazamiento neutras: el acento queda para lo que se pulsa. */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: rgb(var(--page)); }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(#a855f7, #6366f1);
-  border-radius: 5px;
+  background: rgb(var(--veil) / 0.18);
+  border-radius: 999px;
+  border: 2px solid rgb(var(--page));
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #c084fc;
-}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--veil) / 0.3); }
 
-/* Scrollbar delgada para contenedores internos (modales, chat, terminal) */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(168, 85, 247, 0.4);
-  border-radius: 3px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(168, 85, 247, 0.7);
-}
-
-/* Marquee de testimonios (loop sin costura, pausa al hover) */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-@keyframes marquee-reverse {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-.animate-marquee { animation: marquee 45s linear infinite; }
-.animate-marquee-reverse { animation: marquee-reverse 45s linear infinite; }
-.marquee-pause:hover .animate-marquee,
-.marquee-pause:hover .animate-marquee-reverse {
-  animation-play-state: paused;
-}
+/* Barra fina para contenedores internos (modales, chat) */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgb(var(--veil) / 0.18); border: 0; }
 
 /* Respeta a usuarios que prefieren menos movimiento */
 @media (prefers-reduced-motion: reduce) {
@@ -208,8 +182,4 @@ select:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-}
-/* El grano al 20% sobre fondo blanco se ve como ruido de televisión. */
-:root[data-theme="light"] .bg-noise {
-  opacity: var(--noise-opacity);
 }

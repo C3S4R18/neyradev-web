@@ -2,7 +2,7 @@ export const THEMES = ["dark", "light"];
 export const STORAGE_KEY = "neyradev:theme";
 
 // El color de la barra del navegador en móvil debe seguir al tema.
-export const THEME_COLORS = { dark: "#030014", light: "#f9f9fd" };
+export const THEME_COLORS = { dark: "#0b0a10", light: "#fafafb" };
 
 export function readStoredTheme() {
   try {

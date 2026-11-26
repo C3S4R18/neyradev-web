@@ -1,10 +1,14 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
-import { motion, useScroll, useSpring, useMotionValue, animate, AnimatePresence } from 'framer-motion';
-import { FaGithub, FaLinkedin, FaWhatsapp, FaInstagram, FaReact, FaAndroid, FaNodeJs, FaRocket, FaExternalLinkAlt, FaBars, FaTimes, FaBoxOpen, FaMobileAlt, FaArrowUp, FaBrain, FaRobot, FaBolt, FaStar, FaLaptopCode, FaCommentDots, FaCheckCircle, FaSearch, FaFilter, FaBuilding, FaChevronLeft, FaChevronRight, FaCode, FaChartLine, FaDatabase, FaServer, FaLayerGroup, FaImages, FaEye, FaPaperPlane, FaUser, FaEnvelope, FaPen, FaRegPaperPlane, FaDownload, FaGamepad, FaMicrochip, FaTerminal, FaSkull, FaLeaf, FaHammer, FaGhost, FaBiohazard, FaBug, FaDragon, FaCheck, FaGlobe, FaChevronDown, FaSun, FaMoon, FaCoins } from 'react-icons/fa';
-import { SiTailwindcss, SiKotlin, SiMysql, SiSupabase, SiPhp, SiVercel, SiNextdotjs, SiTypescript, SiPostgresql, SiFirebase, SiFigma, SiNintendoswitch } from "react-icons/si";
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
+import { FaAndroid, FaDatabase, FaGamepad, FaGithub, FaInstagram, FaLaptopCode, FaLinkedin, FaMobileAlt, FaNodeJs, FaReact, FaServer, FaWhatsapp } from "react-icons/fa";
+import { SiFirebase, SiKotlin, SiMysql, SiNextdotjs, SiPhp, SiPostgresql, SiSupabase, SiTailwindcss, SiTypescript, SiVercel } from "react-icons/si";
+// Iconos de interfaz en trazo (Lucide): un solo estilo en toda la web.
+// Los logos de marcas siguen saliendo de Si/Fa.
+import { LuArrowRight, LuArrowUp, LuArrowUpRight, LuCheck, LuChevronDown, LuChevronLeft, LuChevronRight, LuDownload, LuImages, LuMenu, LuMessageCircle, LuMoon, LuSend, LuSun, LuTrendingUp, LuX } from "react-icons/lu";
 import { useI18n } from './i18n/context';
 import { DETECTED_LANG, HAS_CHOSEN_LANG, LANGUAGES } from './i18n/config';
 import Flag from './i18n/Flag';
+import DevDataToggle from './dev/DevDataToggle';
 import { SOCIAL_LINKS, CONTACT_EMAIL } from './data/social';
 
 // Endpoint del formulario (Formspree, Web3Forms, Resend...). Sin esta variable
@@ -30,69 +34,54 @@ const fill = (template, values) =>
 // resolver `bg-${color}-500`. Antes esto se cubría con un safelist de ~3000
 // clases; ahora solo existen las que se usan de verdad.
 
-const SERVICE_ACCENT = {
-  indigo: "bg-indigo-500/20 text-indigo-400 shadow-indigo-500/10",
-  fuchsia: "bg-fuchsia-500/20 text-fuchsia-400 shadow-fuchsia-500/10",
-  cyan: "bg-cyan-500/20 text-cyan-400 shadow-cyan-500/10",
-};
-
-const TESTIMONIAL_ACCENT = {
-  cyan: { border: "hover:border-cyan-500/40", glow: "bg-cyan-600/10", quote: "text-cyan-500/40", avatar: "from-cyan-500" },
-  purple: { border: "hover:border-purple-500/40", glow: "bg-purple-600/10", quote: "text-purple-500/40", avatar: "from-purple-500" },
-  fuchsia: { border: "hover:border-fuchsia-500/40", glow: "bg-fuchsia-600/10", quote: "text-fuchsia-500/40", avatar: "from-fuchsia-500" },
-  indigo: { border: "hover:border-indigo-500/40", glow: "bg-indigo-600/10", quote: "text-indigo-500/40", avatar: "from-indigo-500" },
-  blue: { border: "hover:border-blue-500/40", glow: "bg-blue-600/10", quote: "text-blue-500/40", avatar: "from-blue-500" },
-  pink: { border: "hover:border-pink-500/40", glow: "bg-pink-600/10", quote: "text-pink-500/40", avatar: "from-pink-500" },
-};
-
-const PLAN_ACCENT = {
-  cyan: { title: "text-cyan-400", border: "border-cyan-500", badge: "bg-cyan-600", check: "text-cyan-500", grad: "from-cyan-600/10", glow: "bg-cyan-500/20" },
-  blue: { title: "text-blue-400", border: "border-blue-500", badge: "bg-blue-600", check: "text-blue-500", grad: "from-blue-600/10", glow: "bg-blue-500/20" },
-  indigo: { title: "text-indigo-400", border: "border-indigo-500", badge: "bg-indigo-600", check: "text-indigo-500", grad: "from-indigo-600/10", glow: "bg-indigo-500/20" },
-  fuchsia: { title: "text-fuchsia-400", border: "border-fuchsia-500", badge: "bg-fuchsia-600", check: "text-fuchsia-500", grad: "from-fuchsia-600/10", glow: "bg-fuchsia-500/20" },
-  pink: { title: "text-pink-400", border: "border-pink-500", badge: "bg-pink-600", check: "text-pink-500", grad: "from-pink-600/10", glow: "bg-pink-500/20" },
-  purple: { title: "text-purple-400", border: "border-purple-500", badge: "bg-purple-600", check: "text-purple-500", grad: "from-purple-600/10", glow: "bg-purple-500/20" },
-  violet: { title: "text-violet-400", border: "border-violet-500", badge: "bg-violet-600", check: "text-violet-500", grad: "from-violet-600/10", glow: "bg-violet-500/20" },
-};
+const TECH_STACK = [
+  { name: "React", icon: <FaReact /> },
+  { name: "Next.js", icon: <SiNextdotjs /> },
+  { name: "TypeScript", icon: <SiTypescript /> },
+  { name: "Node.js", icon: <FaNodeJs /> },
+  { name: "Supabase", icon: <SiSupabase /> },
+  { name: "PostgreSQL", icon: <SiPostgresql /> },
+  { name: "Kotlin", icon: <SiKotlin /> },
+  { name: "Android", icon: <FaAndroid /> },
+  { name: "Firebase", icon: <SiFirebase /> },
+  { name: "Tailwind", icon: <SiTailwindcss /> },
+];
 
 const SERVICES_META = [
-  { key: "backend", icon: <SiPhp />, tags: ["PHP", "Node.js", "MySQL"], color: "indigo" },
-  { key: "mobile", icon: <FaMobileAlt />, tags: ["Kotlin", "Android Studio", "Material Design"], color: "fuchsia" },
-  { key: "web", icon: <SiNextdotjs />, tags: ["Next.js", "React", "SEO"], color: "cyan" },
+  { key: "backend", icon: <SiPhp />, tags: ["PHP", "Node.js", "MySQL"] },
+  { key: "mobile", icon: <FaMobileAlt />, tags: ["Kotlin", "Android Studio", "Material Design"] },
+  { key: "web", icon: <SiNextdotjs />, tags: ["Next.js", "React", "SEO"] },
 ];
 
 const PRICING_META = [
   {
     key: "web",
     price: "600",
-    color: "cyan",
     popular: false,
     tiers: [
-      { key: "webInfo", price: "600", color: "cyan", popular: false },
-      { key: "webDyn", price: "1200", color: "blue", popular: true },
-      { key: "webShop", price: "2500", color: "indigo", popular: false },
+      { key: "webInfo", price: "600", popular: false },
+      { key: "webDyn", price: "1200", popular: true },
+      { key: "webShop", price: "2500", popular: false },
     ],
   },
   {
     key: "app",
     price: "800",
-    color: "fuchsia",
     popular: false,
     tiers: [
-      { key: "appBasic", price: "800", color: "pink", popular: false },
-      { key: "appInter", price: "1800", color: "fuchsia", popular: true },
-      { key: "appComplex", price: "3500", color: "purple", popular: false },
+      { key: "appBasic", price: "800", popular: false },
+      { key: "appInter", price: "1800", popular: true },
+      { key: "appComplex", price: "3500", popular: false },
     ],
   },
   {
     key: "fullstack",
     price: "1500",
-    color: "purple",
     popular: true,
     tiers: [
-      { key: "fsStart", price: "1500", color: "violet", popular: false },
-      { key: "fsPro", price: "3000", color: "purple", popular: true },
-      { key: "fsEnterprise", price: "5500", color: "indigo", popular: false },
+      { key: "fsStart", price: "1500", popular: false },
+      { key: "fsPro", price: "3000", popular: true },
+      { key: "fsEnterprise", price: "5500", popular: false },
     ],
   },
 ];
@@ -108,26 +97,61 @@ const PROJECTS_META = [
     badge: "current",
     link: "https://ruag-app-web.vercel.app/",
     gallery: [
-      "/img-proyectos/Ruag-System-Banner.png",
+      "/img-proyectos/Ruag-System-Banner.webp",
       "/img-proyectos/ruag-login.webp",
       "/img-proyectos/ruag-dashboard.webp",
-      "/img-proyectos/ruag-movil1.jpeg",
-      "/img-proyectos/ruag-movil2.jpeg",
-      "/img-proyectos/ruag-movil3.jpeg",
-      "/img-proyectos/ruag-movil4.jpeg",
-      "/img-proyectos/ruag-movil5.jpeg",
-      "/img-proyectos/ruag-movil6.jpeg",
-      "/img-proyectos/ruag-movil7.jpeg",
-      "/img-proyectos/ruag-movil8.jpeg",
+      "/img-proyectos/ruag-movil1.webp",
+      "/img-proyectos/ruag-movil2.webp",
+      "/img-proyectos/ruag-movil3.webp",
+      "/img-proyectos/ruag-movil4.webp",
+      "/img-proyectos/ruag-movil5.webp",
+      "/img-proyectos/ruag-movil6.webp",
+      "/img-proyectos/ruag-movil7.webp",
+      "/img-proyectos/ruag-movil8.webp",
     ],
     stack: ["Next.js 14 (App Router)", "TypeScript", "Vercel Edge Functions", "SWR"],
     techStackIcons: [<SiNextdotjs key="next" />, <SiTypescript key="ts" />, <SiVercel key="vercel" />, <SiTailwindcss key="tw" />],
-    gradient: "from-blue-900 to-slate-900",
-    icon: <FaBuilding className="text-6xl text-white relative z-10 drop-shadow-lg" />,
+  },
+  {
+    key: "jornada",
+    title: "Ruag Jornada",
+    category: "fullstack",
+    badge: "corporate",
+    link: "#",
+    gallery: [
+      "/img-proyectos/Ruag-Jornada-Banner.webp",
+      "/img-proyectos/Ruag-Jornada-App1.webp",
+      "/img-proyectos/Ruag-Jornada-App2.webp",
+      "/img-proyectos/Ruag-Jornada-App3.webp",
+      "/img-proyectos/Ruag-Jornada-App4.webp",
+      "/img-proyectos/Ruag-Jornada-App5.webp",
+      "/img-proyectos/Ruag-Jornada-App6.webp",
+      "/img-proyectos/Ruag-Jornada-App7.webp",
+    ], // TODO (César): /img-proyectos/jornada-*.png
+    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    techStackIcons: [<SiNextdotjs key="next" />, <SiTypescript key="ts" />, <SiSupabase key="supa" />, <SiPostgresql key="pg" />],
+  },
+  {
+    key: "ssoma",
+    title: "Ruag SSOMA Files",
+    category: "web",
+    badge: "corporate",
+    link: "#",
+    gallery: [
+      "/img-proyectos/Banner-SsomaFiles.webp",
+      "/img-proyectos/SsomaFiles-Web-Pwa.webp",
+      "/img-proyectos/SsomaFiles-1.webp",
+      "/img-proyectos/SsomaFiles-2.webp",
+      "/img-proyectos/SsomaFiles-3.webp",
+      "/img-proyectos/SsomaFiles-4.webp",
+    ], // /img-proyectos/ssoma-*.png
+    stack: ["Next.js", "TypeScript", "Supabase Storage", "Tailwind CSS"],
+    techStackIcons: [<SiNextdotjs key="next" />, <SiTypescript key="ts" />, <SiSupabase key="supa" />, <SiTailwindcss key="tw" />],
   },
   {
     key: "jormard",
     title: "Bodega Jormard",
+    cover: "/img-proyectos/jormard-DashAdmin.webp",
     category: "fullstack",
     badge: "success",
     link: "#",
@@ -135,29 +159,26 @@ const PROJECTS_META = [
       "/img-proyectos/logo-jormard.webp",
       "/img-proyectos/jormard-DashAdmin.webp",
       "/img-proyectos/jormard-DashCliente.webp",
-      "/img-proyectos/BJ-1.jpeg",
-      "/img-proyectos/BJ-2.jpeg",
-      "/img-proyectos/BJ-3.jpeg",
-      "/img-proyectos/BJ-4.jpeg",
-      "/img-proyectos/BJ-5.jpeg",
-      "/img-proyectos/BJ-6.jpeg",
+      "/img-proyectos/BJ-1.webp",
+      "/img-proyectos/BJ-2.webp",
+      "/img-proyectos/BJ-3.webp",
+      "/img-proyectos/BJ-4.webp",
+      "/img-proyectos/BJ-5.webp",
+      "/img-proyectos/BJ-6.webp",
     ],
     stack: ["Next.js", "Supabase Auth & DB", "PostgreSQL", "Android (Kotlin)"],
     techStackIcons: [<SiSupabase key="supa" />, <SiPostgresql key="pg" />, <SiNextdotjs key="next" />, <SiKotlin key="kt" />],
-    gradient: "from-green-900 to-emerald-900",
-    icon: <SiSupabase className="text-6xl text-white relative z-10 drop-shadow-lg" />,
   },
   {
     key: "aldia",
     title: "Aldia Express",
+    cover: "/img-proyectos/ADE-DashAdmin.webp",
     category: "web",
     badge: null,
     link: "#",
     gallery: ["/img-proyectos/ADE-Logo.webp", "/img-proyectos/ADE-DashAdmin.webp", "/img-proyectos/ADE-DashCliente.webp"],
     stack: ["PHP 8", "MySQL", "Bootstrap 5", "JQuery"],
     techStackIcons: [<SiPhp key="php" />, <SiMysql key="sql" />, <FaServer key="srv" />],
-    gradient: "from-orange-900 to-red-900",
-    icon: <FaBoxOpen className="text-6xl text-white relative z-10 drop-shadow-lg" />,
   },
   {
     key: "esaf",
@@ -173,8 +194,6 @@ const PROJECTS_META = [
     ],
     stack: ["Kotlin", "Room Database", "Retrofit", "Coroutines"],
     techStackIcons: [<SiKotlin key="kt" />, <FaAndroid key="android" />, <FaDatabase key="db" />],
-    gradient: "from-purple-900 to-indigo-900",
-    icon: <FaMobileAlt className="text-6xl text-white relative z-10 drop-shadow-lg" />,
   },
   {
     key: "cinnamo",
@@ -194,8 +213,6 @@ const PROJECTS_META = [
     ],
     stack: ["Kotlin", "Supabase", "Material You", "Coroutines"],
     techStackIcons: [<SiKotlin key="kt" />, <FaAndroid key="android" />, <FaDatabase key="db" />],
-    gradient: "from-pink-900 to-purple-900",
-    icon: <FaMobileAlt className="text-6xl text-white relative z-10 drop-shadow-lg" />,
   },
   {
     key: "led",
@@ -206,8 +223,6 @@ const PROJECTS_META = [
     gallery: ["/img-proyectos/led-1.webp", "/img-proyectos/led-2.webp", "/img-proyectos/led-3.webp", "/img-proyectos/led-4.webp"],
     stack: ["Kotlin", "Canvas API", "Android Studio", "Custom Views"],
     techStackIcons: [<SiKotlin key="kt" />, <FaAndroid key="android" />, <FaLaptopCode key="code" />],
-    gradient: "from-red-900 to-yellow-900",
-    icon: <FaBolt className="text-6xl text-white relative z-10 drop-shadow-lg" />,
   },
   {
     key: "spin",
@@ -224,50 +239,21 @@ const PROJECTS_META = [
     ],
     stack: ["Kotlin", "Android Animation Framework", "UX/UI Design"],
     techStackIcons: [<SiKotlin key="kt" />, <FaAndroid key="android" />, <FaGamepad key="game" />],
-    gradient: "from-blue-900 to-purple-900",
-    icon: <FaStar className="text-6xl text-white relative z-10 drop-shadow-lg" />,
-  },
-  {
-    key: "jornada",
-    title: "Ruag Jornada",
-    category: "fullstack",
-    badge: "corporate",
-    link: "#",
-    gallery: [
-      "/img-proyectos/Ruag-Jornada-Banner.png",
-      "/img-proyectos/Ruag-Jornada-App1.jpeg",
-      "/img-proyectos/Ruag-Jornada-App2.jpeg",
-      "/img-proyectos/Ruag-Jornada-App3.jpeg",
-      "/img-proyectos/Ruag-Jornada-App4.jpeg",
-      "/img-proyectos/Ruag-Jornada-App5.jpeg",
-      "/img-proyectos/Ruag-Jornada-App6.jpeg",
-      "/img-proyectos/Ruag-Jornada-App7.jpeg",
-    ], // TODO (César): /img-proyectos/jornada-*.png
-    stack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
-    techStackIcons: [<SiNextdotjs key="next" />, <SiTypescript key="ts" />, <SiSupabase key="supa" />, <SiPostgresql key="pg" />],
-    gradient: "from-sky-900 to-blue-900",
-    icon: <FaCheckCircle className="text-6xl text-white relative z-10 drop-shadow-lg" />,
-  },
-  {
-    key: "ssoma",
-    title: "Ruag SSOMA Files",
-    category: "web",
-    badge: "corporate",
-    link: "#",
-    gallery: [
-      "/img-proyectos/Banner-SsomaFiles.webp",
-      "/img-proyectos/SsomaFiles-Web-Pwa.png",
-      "/img-proyectos/SsomaFiles-1.jpeg",
-      "/img-proyectos/SsomaFiles-2.jpeg",
-      "/img-proyectos/SsomaFiles-3.jpeg",
-      "/img-proyectos/SsomaFiles-4.jpeg",
-    ], // /img-proyectos/ssoma-*.png
-    stack: ["Next.js", "TypeScript", "Supabase Storage", "Tailwind CSS"],
-    techStackIcons: [<SiNextdotjs key="next" />, <SiTypescript key="ts" />, <SiSupabase key="supa" />, <SiTailwindcss key="tw" />],
-    gradient: "from-emerald-900 to-teal-900",
-    icon: <FaLayerGroup className="text-6xl text-white relative z-10 drop-shadow-lg" />,
   },
 ];
+
+// --- DATOS DE PRUEBA (solo desarrollo) ---
+// `?data=worst | one | empty` cambia los datos por casos extremos realistas
+// (nombres largos, sin capturas, imagen rota...) para ver qué se rompe. En
+// producción import.meta.env.DEV es false: el bloque y el módulo no llegan al
+// bundle.
+if (import.meta.env.DEV) {
+  const mode = new URLSearchParams(location.search).get("data");
+  if (mode) {
+    const { applyDataMode } = await import("./dev/data-modes.js");
+    await applyDataMode(mode, { projects: PROJECTS_META });
+  }
+}
 
 // Las reseñas de abajo son TEXTO DE MUESTRA, no opiniones reales: llevan nombre,
 // cargo y empresa que suenan verificables. Publicarlas como si fueran reales es
@@ -279,12 +265,12 @@ const PROJECTS_META = [
 const SHOW_TESTIMONIALS = false;
 
 const TESTIMONIALS_META = [
-  { key: "jorge", name: "Jorge Ramírez", initials: "JR", rating: 5, color: "cyan" },
-  { key: "maria", name: "María Delgado", initials: "MD", rating: 5, color: "purple" },
-  { key: "luis", name: "Luis Ferrer", initials: "LF", rating: 5, color: "fuchsia" },
-  { key: "ana", name: "Ana Torres", initials: "AT", rating: 5, color: "indigo" },
-  { key: "diego", name: "Diego Salas", initials: "DS", rating: 5, color: "blue" },
-  { key: "carla", name: "Carla Mendoza", initials: "CM", rating: 5, color: "pink" },
+  { key: "jorge", name: "Jorge Ramírez", initials: "JR", rating: 5 },
+  { key: "maria", name: "María Delgado", initials: "MD", rating: 5 },
+  { key: "luis", name: "Luis Ferrer", initials: "LF", rating: 5 },
+  { key: "ana", name: "Ana Torres", initials: "AT", rating: 5 },
+  { key: "diego", name: "Diego Salas", initials: "DS", rating: 5 },
+  { key: "carla", name: "Carla Mendoza", initials: "CM", rating: 5 },
 ];
 
 const TIMELINE_META = [
@@ -349,9 +335,6 @@ const SplashScreen = ({ onComplete }) => {
         leaving ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="absolute inset-0 bg-grid opacity-50 pointer-events-none"></div>
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[28rem] h-[28rem] bg-purple-600/20 rounded-full blur-[130px] pointer-events-none"></div>
-
       <div className="relative z-10 flex flex-col items-center">
         {/* Retrato con anillo que se dibuja */}
         <div className="relative w-28 h-28 splash-pop">
@@ -359,14 +342,8 @@ const SplashScreen = ({ onComplete }) => {
             <circle cx="60" cy="60" r="56" fill="none" stroke="rgb(var(--veil) / 0.12)" strokeWidth="3" />
             <circle
               cx="60" cy="60" r="56" fill="none" strokeWidth="3" strokeLinecap="round"
-              stroke="url(#splashRing)" className="splash-ring"
+              stroke="rgb(var(--accent-ink))" className="splash-ring"
             />
-            <defs>
-              <linearGradient id="splashRing" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#a855f7" />
-                <stop offset="100%" stopColor="#22d3ee" />
-              </linearGradient>
-            </defs>
           </svg>
           <img
             src="/mi-foto.webp"
@@ -375,16 +352,16 @@ const SplashScreen = ({ onComplete }) => {
           />
         </div>
 
-        <h1 className="mt-7 text-3xl md:text-4xl font-black tracking-[0.25em] text-ink splash-rise">
-          NEYRA<span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">DEV</span>
+        <h1 className="mt-7 text-3xl md:text-4xl font-semibold tracking-[-0.03em] text-ink splash-rise">
+          Neyra<span className="text-accent-ink">Dev</span>
         </h1>
 
-        <p className="mt-2 text-xs md:text-sm uppercase tracking-[0.3em] text-ink-soft splash-rise splash-rise-delay">
+        <p className="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-soft splash-rise splash-rise-delay">
           {t.hero.roles[0]}
         </p>
 
         <div className="mt-8 w-40 h-px bg-veil/15 overflow-hidden rounded-full">
-          <div className="h-full w-full bg-gradient-to-r from-purple-500 to-cyan-400 splash-bar"></div>
+          <div className="h-full w-full bg-accent splash-bar"></div>
         </div>
       </div>
     </div>
@@ -393,457 +370,448 @@ const SplashScreen = ({ onComplete }) => {
 
 // --- COMPONENTES UI ---
 
-const CustomCursor = () => {
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-  const springConfig = { damping: 25, stiffness: 700 };
-  const cursorXSpring = useSpring(cursorX, springConfig);
-  const cursorYSpring = useSpring(cursorY, springConfig);
-  
-  useEffect(() => {
-    const moveCursor = (e) => {
-      cursorX.set(e.clientX - 16);
-      cursorY.set(e.clientY - 16);
-    };
-    window.addEventListener("mousemove", moveCursor);
-    return () => window.removeEventListener("mousemove", moveCursor);
-  }, [cursorX, cursorY]);
-  
-  return (
-    <motion.div
-      className="cursor-ring fixed top-0 left-0 w-8 h-8 border-2 border-purple-500 rounded-full pointer-events-none z-[9999] hidden md:block"
-      style={{ x: cursorXSpring, y: cursorYSpring }}
-    />
-  );
-};
+// Clases de botón compartidas: también las usan enlaces que no pasan por
+// NeonButton (descarga del CV, CTA del menú).
+const BTN_BASE = "press inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[15px] font-semibold select-none whitespace-nowrap";
+const BTN_PRIMARY = "bg-accent text-white hover:bg-accent-hover";
+const BTN_GHOST = "bg-surface text-ink border border-veil/15 hover:bg-veil/5";
 
-const Counter = ({ from, to }) => {
-  const nodeRef = useRef();
-  useEffect(() => {
-    const node = nodeRef.current;
-    const controls = animate(from, to, {
-      duration: 2,
-      onUpdate(value) {
-        if (node) node.textContent = value.toFixed(0);
-      }
-    });
-    return () => controls.stop();
-  }, [from, to]);
-  return <span ref={nodeRef} />;
-};
-
-const NeonButton = ({ children, icon, href, primary = true, onClick, disabled = false, className = "" }) => {
-  const baseClass = `relative flex items-center justify-center gap-2 px-6 py-3 md:px-8 md:py-4 font-bold rounded-full transition-all overflow-hidden group z-10 text-sm md:text-base cursor-pointer select-none ${className}`;
-  const styles = primary 
-    ? "bg-purple-600 text-white shadow-[0_0_20px_rgba(147,51,234,0.5)] hover:shadow-[0_0_35px_rgba(168,85,247,0.8)] hover:bg-purple-500 hover:scale-105"
-    : "bg-transparent border border-veil/20 text-ink hover:bg-veil/10 hover:border-veil/50 hover:scale-105";
-
+const NeonButton = ({ children, icon, iconEnd, href, primary = true, onClick, disabled = false, className = "" }) => {
+  const cls = `${BTN_BASE} ${primary ? BTN_PRIMARY : BTN_GHOST} ${className}`;
   const content = (
-    <span className="relative z-10 flex items-center gap-2">{icon && <span className="text-lg">{icon}</span>} {children}</span>
+    <>
+      {icon && <span className="text-lg flex-shrink-0" aria-hidden="true">{icon}</span>}
+      {children}
+      {iconEnd && <span className="text-lg flex-shrink-0" aria-hidden="true">{iconEnd}</span>}
+    </>
   );
 
   // Sin `href` es un botón: `onClick` si lo hay, y si no el submit del formulario.
   if (onClick || !href) {
     return (
-      <motion.button
-        whileTap={disabled ? undefined : { scale: 0.95 }}
-        onClick={onClick}
-        disabled={disabled}
-        className={`${baseClass} ${styles} ${disabled ? 'opacity-60 pointer-events-none' : ''}`}
-      >
+      <button onClick={onClick} disabled={disabled} className={`${cls} disabled:opacity-60 disabled:pointer-events-none`}>
         {content}
-      </motion.button>
+      </button>
     );
   }
 
   return (
-    <motion.a href={href} target="_blank" rel="noopener noreferrer" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={`${baseClass} ${styles}`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
       {content}
-    </motion.a>
+    </a>
   );
 };
 
-// --- TERMINAL COMPONENT (SCROLLING CODE) ---
-const CodeTerminal = ({ logs, colorClass }) => {
-    const scrollRef = useRef(null);
-    
-    useEffect(() => {
-        if (scrollRef.current) {
-            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-        }
-    }, [logs]);
-
-    return (
-        <div className={`h-full w-full bg-black/60 p-4 font-mono text-xs ${colorClass} overflow-y-auto custom-scrollbar`} ref={scrollRef}>
-            {logs.map((log, i) => (
-                <div key={i} className="mb-1">
-                    <span className="opacity-50">[{new Date().toLocaleTimeString().split(' ')[0]}]</span> 
-                    <span className="font-bold ml-2">{`>>`}</span> {log}
-                </div>
-            ))}
-            <div className="animate-pulse">_</div>
-        </div>
-    );
-};
-
-// --- MODAL DE INSTALACIÓN DE CV (ULTIMATE GACHA EDITION - RESPONSIVE) ---
-const CV_THEMES = [
-    {
-      id: 'dev',
-      name: 'SENIOR_DEV.exe',
-      color: 'text-green-400',
-      border: 'border-green-500',
-      bgGradient: 'from-green-900/90 to-black',
-      barColor: 'bg-green-500',
-      icon: <FaTerminal className="text-6xl md:text-8xl drop-shadow-[0_0_15px_rgba(74,222,128,0.8)]" />,
-    },
-    {
-      id: 'kratos',
-      name: 'SPARTAN_PROTOCOL',
-      color: 'text-red-500',
-      border: 'border-red-600',
-      bgGradient: 'from-red-950/90 to-black',
-      barColor: 'bg-red-600',
-      icon: <FaHammer className="text-6xl md:text-8xl drop-shadow-[0_0_20px_rgba(220,38,38,0.8)] animate-pulse" />, 
-    },
-    {
-      id: 'mario',
-      name: 'MUSHROOM_KINGDOM_OS',
-      color: 'text-yellow-400',
-      border: 'border-blue-500',
-      bgGradient: 'from-blue-900/90 to-black',
-      barColor: 'bg-yellow-400',
-      icon: <SiNintendoswitch className="text-6xl md:text-8xl text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.8)] animate-bounce" />,
-    },
-    {
-      id: 'tlou',
-      name: 'FIREFLY_NETWORK',
-      color: 'text-lime-400',
-      border: 'border-lime-600',
-      bgGradient: 'from-stone-900/90 to-black',
-      barColor: 'bg-lime-500',
-      icon: <FaLeaf className="text-6xl md:text-8xl drop-shadow-[0_0_15px_rgba(163,230,53,0.8)]" />,
-    },
-    {
-      id: 'cyber',
-      name: 'NETRUNNER_V77',
-      color: 'text-cyan-400',
-      border: 'border-cyan-500',
-      bgGradient: 'from-slate-900/90 to-black',
-      barColor: 'bg-cyan-400',
-      icon: <FaMicrochip className="text-6xl md:text-8xl drop-shadow-[0_0_20px_rgba(34,211,238,0.8)] animate-spin-slow" />,
-    }
-];
-
-// El tema se sortea en el manejador del clic y llega por props, para no llamar
-// a Math.random() durante el render.
-const CVInstallerModal = ({ theme, onClose }) => {
+// Descarga directa. Antes había un "instalador" de ~4 s con una barra falsa
+// antes de bajar el PDF: retrasaba justo lo que el visitante pidió.
+const CvButton = ({ className = "" }) => {
   const { t } = useI18n();
-  const [progress, setProgress] = useState(0);
-  const [logs, setLogs] = useState([]);
-  const doneText = t.cv.done;
-  const themeId = theme?.id;
-  const commands = useMemo(() => (themeId ? t.cv.themes[themeId] : []), [themeId, t]);
-
-  useEffect(() => {
-    if (!theme) return;
-
-    let value = 0;
-    const timers = [];
-
-    const interval = setInterval(() => {
-      value = Math.min(100, value + 1.5);
-      setProgress(value);
-
-      if (value < 100) {
-        if (Math.random() > 0.7) {
-          setLogs(prev => [...prev, commands[Math.floor(Math.random() * commands.length)]]);
-        }
-        return;
-      }
-
-      clearInterval(interval);
-      setLogs(prev => [...prev, doneText]);
-
-      timers.push(setTimeout(() => {
-        const link = document.createElement('a');
-        link.href = '/cv-cesar-neyra.pdf';
-        link.download = 'CV_Cesar_Neyra_FullStack.pdf';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        timers.push(setTimeout(onClose, 2500));
-      }, 800));
-    }, 50);
-
-    // Si el usuario cierra antes de acabar, no se dispara la descarga ni onClose.
-    return () => {
-      clearInterval(interval);
-      timers.forEach(clearTimeout);
-    };
-  }, [theme, onClose, commands, doneText]);
-
-  if (!theme) return null;
+  const [done, setDone] = useState(false);
 
   return (
-    <motion.div 
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="force-dark fixed inset-0 z-[10002] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+    <a
+      href="/cv-cesar-neyra.pdf"
+      download="CV_Cesar_Neyra_FullStack.pdf"
+      onClick={() => setDone(true)}
+      className={`${BTN_BASE} ${BTN_PRIMARY} ${className}`}
     >
-      <motion.div 
-         initial={{ scale: 0.8, rotateX: 10 }} 
-         animate={{ scale: 1, rotateX: 0 }} 
-         exit={{ scale: 0.8, opacity: 0 }}
-         className={`w-full max-w-3xl h-auto md:h-[500px] bg-gradient-to-br ${theme.bgGradient} border-2 ${theme.border} rounded-xl overflow-hidden shadow-[0_0_50px_-10px_rgba(0,0,0,0.5)] flex flex-col md:flex-row relative`}
-         style={{ boxShadow: `0 0 40px ${theme.border.replace('border-', 'var(--tw-colors-')}` }}
-      >
-        <div className="w-full md:w-1/3 flex flex-col items-center justify-center p-6 border-b md:border-b-0 md:border-r border-white/10 relative overflow-hidden bg-black/30 min-h-[200px]">
-            <div className="absolute inset-0 opacity-20 bg-noise"></div>
-            
-            <div className={`relative z-10 ${theme.color} mb-4 md:mb-6`}>
-               {theme.icon}
-            </div>
-            
-            <h3 className={`text-xl font-black ${theme.color} uppercase text-center tracking-widest`}>
-                {theme.name}
-            </h3>
-            <p className="text-gray-500 text-xs text-center mt-2 font-mono">
-                {t.cv.integrity}
-            </p>
-        </div>
+      {/* La clave remonta el contenido para que el cambio de texto se funda. */}
+      <span key={done ? "done" : "idle"} className="anim-fade inline-flex items-center gap-2">
+        {done ? <LuCheck className="text-lg" aria-hidden="true" /> : <LuDownload className="text-lg" aria-hidden="true" />}
+        {done ? t.hero.cvDone : t.hero.ctaCV}
+      </span>
+    </a>
+  );
+};
 
-        <div className="w-full md:w-2/3 flex flex-col p-6 relative">
-             <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-2">
-                 <span className={`font-mono text-sm ${theme.color} font-bold flex items-center gap-2`}>
-                    <FaTerminal /> INSTALL_WIZARD_V4
-                 </span>
-                 <button onClick={onClose} className="text-gray-500 hover:text-white"><FaTimes/></button>
-             </div>
-
-             <div className="flex-grow h-40 md:h-auto bg-black/50 rounded-lg p-4 mb-4 border border-white/5 font-mono text-xs text-gray-300 relative overflow-hidden">
-                 <CodeTerminal logs={logs} colorClass={theme.color} />
-             </div>
-
-             <div className="space-y-2">
-                 <div className="flex justify-between text-xs font-bold text-white uppercase">
-                     <span>{t.cv.progress}</span>
-                     <span>{Math.round(progress)}%</span>
-                 </div>
-                 <div className="h-3 bg-gray-800 rounded-full overflow-hidden border border-white/10">
-                     <motion.div 
-                        className={`h-full ${theme.barColor} relative`}
-                        style={{ width: `${progress}%` }}
-                     >
-                        <div className="absolute top-0 right-0 bottom-0 w-1 bg-white shadow-[0_0_10px_white] opacity-50"></div>
-                     </motion.div>
-                 </div>
-             </div>
-        </div>
-      </motion.div>
+// --- CAPA QUE SE CIERRA ---
+// Modales, menú y chat salen con un fundido corto. Mientras salen dejan pasar
+// los clics: quien toca justo después de cerrar no debe chocar con una capa
+// que ya no se ve. La entrada la hace el CSS (`anim-*`), no esto.
+const ExitLayer = ({ className = "", children, ...rest }) => {
+  const isPresent = useIsPresent();
+  return (
+    <motion.div
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      className={`${className}${isPresent ? "" : " pointer-events-none"}`}
+      {...rest}
+    >
+      {children}
     </motion.div>
+  );
+};
+
+// --- CABECERA DE SECCIÓN ---
+// Etiqueta en mono, título grande con tracking negativo y entradilla. La
+// usan todas las secciones para que la jerarquía sea siempre la misma.
+const SectionHeading = ({ label, title, sub, className = "" }) => (
+  <div className={`min-w-0 max-w-2xl ${className}`}>
+    {label && <p className="font-mono text-xs tracking-[0.08em] uppercase text-ink-faint">{label}</p>}
+    <h2 className="mt-3 text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">{title}</h2>
+    {sub && <p className="mt-3 text-[17px] leading-relaxed text-ink-soft">{sub}</p>}
+  </div>
+);
+
+// Etiqueta de tecnología: mono, pequeña, sin borde.
+const TechTag = ({ children }) => (
+  <span className="inline-flex items-center h-6 px-2 rounded-md bg-veil/[0.05] font-mono text-xs text-ink-soft whitespace-nowrap">{children}</span>
+);
+
+// Portada del proyecto: la primera captura salvo que haya una mejor.
+const coverOf = (project) => project.cover ?? project.gallery[0] ?? null;
+
+// Iniciales para un proyecto sin capturas: un hueco gris, nunca una imagen rota.
+const initialsOf = (title) => title.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+// Portada con respaldo: sin captura, o si la imagen no carga (borrada,
+// renombrada), se ven las iniciales en vez del icono de imagen rota.
+const ProjectCover = ({ project, className = "", initialsClassName = "", lazy = true }) => {
+  const src = coverOf(project);
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <div className={`w-full h-full flex items-center justify-center font-semibold tracking-[-0.04em] text-ink-faint/50 ${initialsClassName}`}>
+        {initialsOf(project.title)}
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading={lazy ? "lazy" : undefined}
+      decoding="async"
+      width="640"
+      height="360"
+      onError={() => setFailed(true)}
+      className={`w-full h-full object-cover ${className}`}
+    />
   );
 };
 
 // --- COMPONENTE GALERÍA INDEPENDIENTE (LIGHTBOX) ---
-const GalleryModal = ({ images, onClose }) => {
+const GalleryModal = ({ images, title, onClose }) => {
   const { t } = useI18n();
   const [index, setIndex] = useState(0);
+  const total = images.length;
+  const go = useCallback((step) => setIndex((prev) => (prev + step + total) % total), [total]);
 
-  const next = (e) => {
-    e.stopPropagation();
-    setIndex((prev) => (prev + 1) % images.length);
-  };
-  const prev = (e) => {
-    e.stopPropagation();
-    setIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
+  // Flechas y Escape: es lo que se espera de un visor de fotos.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [go, onClose]);
 
   return (
-    <motion.div 
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="force-dark fixed inset-0 z-[10001] bg-black/95 flex items-center justify-center"
+    <ExitLayer
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} · ${t.projects.modal.gallery}`}
+      className="anim-fade fixed inset-0 z-[10001] bg-black/95 flex items-center justify-center"
       onClick={onClose}
     >
-      <button onClick={onClose} className="absolute top-6 right-6 text-white text-3xl p-2 hover:text-red-500 transition-colors z-50"><FaTimes/></button>
-      
-      <div className="w-full h-full flex items-center justify-center relative p-4 md:p-10" onClick={(e) => e.stopPropagation()}>
-         <AnimatePresence mode='wait'>
-            <motion.img 
-              key={index}
-              src={images[index]}
-              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-              decoding="async"
-              className="max-w-full max-h-full object-contain shadow-2xl"
-              alt={`${t.projects.modal.galleryAlt} ${index + 1}/${images.length}`}
-            />
-         </AnimatePresence>
+      <button
+        onClick={onClose}
+        aria-label={t.projects.modal.close}
+        className="press absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white"
+      >
+        <LuX className="text-xl" aria-hidden="true" />
+      </button>
 
-         {images.length > 1 && (
-           <>
-             <button onClick={prev} className="absolute left-4 md:left-10 top-1/2 -translate-y-1/2 p-3 md:p-4 bg-white/10 hover:bg-white/20 rounded-full text-white backdrop-blur-md transition-all"><FaChevronLeft size={24}/></button>
-             <button onClick={next} className="absolute right-4 md:right-10 top-1/2 -translate-y-1/2 p-3 md:p-4 bg-white/10 hover:bg-white/20 rounded-full text-white backdrop-blur-md transition-all"><FaChevronRight size={24}/></button>
-             
-             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/50 px-4 py-2 rounded-full text-white font-mono text-sm backdrop-blur-sm">
-               {index + 1} / {images.length}
-             </div>
-           </>
-         )}
+      <div className="w-full h-full flex items-center justify-center p-4 md:p-16" onClick={(e) => e.stopPropagation()}>
+        <img
+          key={index}
+          src={images[index]}
+          decoding="async"
+          className="anim-fade max-w-full max-h-full object-contain rounded-lg"
+          alt={`${t.projects.modal.galleryAlt} ${index + 1}/${total}`}
+        />
       </div>
-    </motion.div>
+
+      {total > 1 && (
+        <>
+          <button
+            onClick={(e) => { e.stopPropagation(); go(-1); }}
+            aria-label="←"
+            className="press absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white"
+          >
+            <LuChevronLeft className="text-xl" aria-hidden="true" />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); go(1); }}
+            aria-label="→"
+            className="press absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white"
+          >
+            <LuChevronRight className="text-xl" aria-hidden="true" />
+          </button>
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-white/10 font-mono text-xs text-white tabular-nums">
+            {index + 1} / {total}
+          </div>
+        </>
+      )}
+    </ExitLayer>
   );
 };
 
 // --- MODAL PRINCIPAL DE PROYECTO (INFO) ---
+// En móvil sube como hoja desde abajo; en escritorio aparece centrado.
 const ProjectModal = ({ project, onClose }) => {
-    const { t } = useI18n();
-    const [viewMode, setViewMode] = useState('business');
-    const [showGallery, setShowGallery] = useState(false);
+  const { t } = useI18n();
+  const [viewMode, setViewMode] = useState('business');
+  const [showGallery, setShowGallery] = useState(false);
+  const m = t.projects.modal;
 
-    if (!project) return null;
+  // Escape cierra el detalle; con la galería abierta, Escape es de la galería.
+  useEffect(() => {
+    if (showGallery) return;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showGallery, onClose]);
 
-    return (
-        <>
-            <motion.div 
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
-                onClick={onClose}
+  // Sin esto la página de detrás se desplaza al hacer scroll dentro del modal.
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  const tabs = [
+    { key: 'business', label: m.tabBusiness },
+    { key: 'tech', label: m.tabTech },
+  ];
+
+  return (
+    <>
+      <ExitLayer
+        className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center sm:p-6"
+      >
+        <div className="anim-fade absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={onClose} aria-hidden="true"></div>
+
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-title"
+          className="anim-modal relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] overflow-y-auto overscroll-contain custom-scrollbar bg-surface rounded-t-[28px] sm:rounded-[28px] border border-veil/[0.08] shadow-[0_1px_2px_rgba(14,13,20,0.08),0_32px_80px_-24px_rgba(14,13,20,0.45)]"
+        >
+          <div className="relative aspect-[2/1] bg-page-alt">
+            <ProjectCover project={project} lazy={false} initialsClassName="text-5xl" />
+            <button
+              onClick={onClose}
+              aria-label={m.close}
+              className="press absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-surface/80 backdrop-blur-xl text-ink"
             >
-                <motion.div 
-                    initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }}
-                    className="bg-surface-deep border border-purple-500/30 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative flex flex-col"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <button onClick={onClose} className="absolute top-4 right-4 z-50 p-2 bg-black/50 rounded-full text-white hover:bg-red-500/50 transition-colors">
-                        <FaTimes />
-                    </button>
+              <LuX className="text-lg" aria-hidden="true" />
+            </button>
+            {project.gallery.length > 0 && (
+              <button
+                onClick={() => setShowGallery(true)}
+                className="press absolute left-4 bottom-4 h-9 px-3.5 inline-flex items-center gap-2 rounded-full bg-black/60 backdrop-blur-xl text-white text-[13px] font-semibold"
+              >
+                <LuImages className="text-base" aria-hidden="true" />
+                {m.gallery} · {project.gallery.length}
+              </button>
+            )}
+          </div>
 
-                    <div className={`h-32 bg-gradient-to-r ${project.gradient} flex items-center justify-center relative overflow-hidden`}>
-                        <div className="absolute inset-0 opacity-20 bg-noise"></div>
-                        <div className="text-6xl md:text-7xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] transform hover:scale-110 transition-transform duration-500">
-                          {project.icon}
-                        </div>
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint">
+              <span>{t.projects.filters[project.category]}</span>
+              {project.badge && (
+                <>
+                  <span className="w-[3px] h-[3px] rounded-full bg-ink-faint/50" aria-hidden="true"></span>
+                  <span className="text-accent-ink">{t.projects.badges[project.badge]}</span>
+                </>
+              )}
+            </div>
+            <h2 id="project-title" className="mt-2.5 text-[28px] sm:text-[34px] leading-tight font-semibold tracking-[-0.035em]">{project.title}</h2>
+            <p className="mt-1 text-base text-ink-soft">{project.copy.subtitle}</p>
+
+            <div role="tablist" aria-label={project.title} className="mt-6 flex p-1 rounded-full bg-veil/[0.05]">
+              {tabs.map((tab) => {
+                const on = viewMode === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setViewMode(tab.key)}
+                    className={`relative flex-1 h-9 rounded-full text-sm font-medium transition-colors ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="project-tab-pill"
+                        transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                        className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_2px_rgba(14,13,20,0.08)] ring-1 ring-veil/[0.08]"
+                      />
+                    )}
+                    <span className="relative">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Cambio instantáneo: se alterna a menudo y animarlo solo lo frena. */}
+            <div role="tabpanel" className="mt-6">
+              {viewMode === 'business' ? (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <h3 className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint">{m.problem}</h3>
+                      <p className="mt-2 text-[15px] leading-relaxed text-ink">{project.copy.problem}</p>
                     </div>
-
-                    <div className="p-6 md:p-8 flex flex-col">
-                        <div className="text-center mb-6">
-                             <div className="flex justify-center items-center gap-2 mb-2">
-                               <span className="bg-purple-600/20 text-purple-300 border border-purple-500/30 text-xs font-bold px-3 py-1 rounded-full">{t.projects.filters[project.category]}</span>
-                               {project.badge && <span className="bg-green-600/20 text-green-400 border border-green-500/30 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1"><FaBolt/> {t.projects.badges[project.badge]}</span>}
-                             </div>
-                             <h3 className="text-3xl font-black text-ink leading-tight mb-1">{project.title}</h3>
-                             <p className="text-ink-soft font-medium">{project.copy.subtitle}</p>
-                        </div>
-
-                        <div className="bg-veil/5 p-1 rounded-xl flex mb-6 border border-veil/10 relative">
-                            <button 
-                              onClick={() => setViewMode('business')}
-                              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all z-10 ${viewMode === 'business' ? 'text-white' : 'text-ink-soft hover:text-ink'}`}
-                            >
-                              <FaChartLine /> {t.projects.modal.tabBusiness}
-                            </button>
-                            <button 
-                              onClick={() => setViewMode('tech')}
-                              className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all z-10 ${viewMode === 'tech' ? 'text-white' : 'text-ink-soft hover:text-ink'}`}
-                            >
-                              <FaCode /> {t.projects.modal.tabTech}
-                            </button>
-                            <motion.div 
-                              animate={{ x: viewMode === 'business' ? '0%' : '100%' }}
-                              className="absolute left-1 top-1 bottom-1 w-[calc(50%-4px)] bg-purple-600 rounded-lg shadow-lg"
-                            />
-                        </div>
-
-                        <div className="flex-grow overflow-y-auto pr-2 custom-scrollbar min-h-[200px]">
-                            <AnimatePresence mode='wait'>
-                                {viewMode === 'business' ? (
-                                    <motion.div 
-                                      key="biz" 
-                                      initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}
-                                      className="space-y-4"
-                                    >
-                                        <div className="bg-red-500/10 border border-red-500/20 p-4 rounded-xl">
-                                          <h4 className="text-red-400 font-bold text-sm mb-1">🔴 {t.projects.modal.problem}</h4>
-                                          <p className="text-ink-soft text-sm leading-relaxed">{project.copy.problem}</p>
-                                        </div>
-                                        <div className="bg-green-500/10 border border-green-500/20 p-4 rounded-xl">
-                                          <h4 className="text-green-400 font-bold text-sm mb-1">🟢 {t.projects.modal.solution}</h4>
-                                          <p className="text-ink-soft text-sm leading-relaxed mb-2">{project.copy.solution}</p>
-                                          <div className="mt-3 pt-3 border-t border-green-500/20">
-                                             <p className="text-ink font-bold text-sm flex items-start gap-2"><FaStar className="text-yellow-400 mt-1 flex-shrink-0"/> {project.copy.impact}</p>
-                                          </div>
-                                        </div>
-                                    </motion.div>
-                                ) : (
-                                    <motion.div 
-                                      key="tech"
-                                      initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
-                                      className="space-y-5"
-                                    >
-                                        <div>
-                                          <h4 className="text-purple-300 font-bold text-sm mb-2 flex items-center gap-2"><FaLayerGroup/> {t.projects.modal.architecture}</h4>
-                                          <p className="text-ink-soft text-sm bg-veil/5 p-3 rounded-lg border-l-2 border-purple-500">{project.copy.architecture}</p>
-                                        </div>
-                                        
-                                        <div>
-                                          <h4 className="text-cyan-300 font-bold text-sm mb-2 flex items-center gap-2"><FaDatabase/> {t.projects.modal.stack}</h4>
-                                          <div className="flex flex-wrap gap-2 mb-3">
-                                              {project.techStackIcons.map((icon, i) => (
-                                                <span key={i} className="text-2xl text-ink-soft bg-veil/5 p-2 rounded-lg border border-veil/10">{icon}</span>
-                                              ))}
-                                          </div>
-                                          <div className="grid grid-cols-2 gap-2">
-                                            {project.stack.map((item, i) => (
-                                              <div key={i} className="flex items-center gap-2 text-xs text-ink-soft font-mono bg-veil/5 px-2 py-1 rounded">
-                                                <span className="w-1.5 h-1.5 bg-cyan-500 rounded-full"></span> {item}
-                                              </div>
-                                            ))}
-                                          </div>
-                                        </div>
-
-                                        <div className="bg-blue-500/10 border border-blue-500/20 p-3 rounded-lg">
-                                           <h4 className="text-blue-300 font-bold text-xs mb-1 uppercase flex items-center gap-2"><FaBrain/> {t.projects.modal.challenge}</h4>
-                                           <p className="text-ink-soft text-xs">{project.copy.challenges}</p>
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
-
-                        <div className="mt-8 pt-6 border-t border-veil/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                             {project.gallery.length > 0 && (
-                               <NeonButton onClick={() => setShowGallery(true)} primary={false} icon={<FaImages/>}>
-                                 {t.projects.modal.gallery}
-                               </NeonButton>
-                             )}
-
-                             {project.link !== "#" ? (
-                                  <NeonButton href={project.link} className="justify-center" icon={<FaExternalLinkAlt/>}>{t.projects.modal.visit}</NeonButton>
-                             ) : (
-                                  <NeonButton href={SOCIAL_LINKS.whatsapp} className="justify-center" icon={<FaRocket/>}>{t.projects.modal.quote}</NeonButton>
-                             )}
-                        </div>
+                    <div>
+                      <h3 className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint">{m.solution}</h3>
+                      <p className="mt-2 text-[15px] leading-relaxed text-ink">{project.copy.solution}</p>
                     </div>
-                </motion.div>
-            </motion.div>
+                  </div>
+                  <div className="flex items-start gap-3 p-4 rounded-2xl bg-accent/[0.08]">
+                    <LuTrendingUp className="text-lg text-accent-ink flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-[15px] leading-relaxed font-medium text-ink">{project.copy.impact}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div>
+                    <h3 className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint">{m.architecture}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-ink">{project.copy.architecture}</p>
+                  </div>
+                  <div>
+                    <h3 className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint">{m.stack}</h3>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {project.techStackIcons.map((icon, i) => (
+                        <span key={i} className="w-9 h-9 flex items-center justify-center rounded-xl bg-veil/[0.05] text-lg text-ink-soft" aria-hidden="true">{icon}</span>
+                      ))}
+                      {project.stack.map((item) => <TechTag key={item}>{item}</TechTag>)}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint">{m.challenge}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-ink">{project.copy.challenges}</p>
+                  </div>
+                </div>
+              )}
+            </div>
 
-            {/* LIGHTBOX DE GALERÍA (ENCIMA DEL MODAL) */}
-            <AnimatePresence>
-               {showGallery && <GalleryModal images={project.gallery} onClose={() => setShowGallery(false)} />}
-            </AnimatePresence>
-        </>
-    );
+            <div className="mt-8 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+              <NeonButton onClick={onClose} primary={false} className="w-full sm:w-auto">{m.close}</NeonButton>
+              {project.link !== "#" ? (
+                <NeonButton href={project.link} iconEnd={<LuArrowUpRight />} className="w-full sm:w-auto">{m.visit}</NeonButton>
+              ) : (
+                <NeonButton href={SOCIAL_LINKS.whatsapp} iconEnd={<LuArrowUpRight />} className="w-full sm:w-auto">{m.quote}</NeonButton>
+              )}
+            </div>
+          </div>
+        </div>
+      </ExitLayer>
+
+      {/* LIGHTBOX DE GALERÍA (ENCIMA DEL MODAL) */}
+      <AnimatePresence>
+        {showGallery && <GalleryModal images={project.gallery} title={project.title} onClose={() => setShowGallery(false)} />}
+      </AnimatePresence>
+    </>
+  );
 };
 
-// --- NUEVO FORMULARIO DE CONTACTO (CORREGIDO INPUTS & GMAIL) ---
+// --- FILTROS DE PROYECTOS ---
+// Las pestañas salen de los datos: una categoría que se quede sin proyectos
+// desaparece sola y nunca se ve una rejilla vacía.
+const FILTER_COUNTS = FILTERS
+  .map((key) => ({
+    key,
+    count: key === "todos" ? PROJECTS_META.length : PROJECTS_META.filter((p) => p.category === key).length,
+  }))
+  .filter(({ count }) => count > 0);
+
+const ProjectFilters = ({ active, onChange }) => {
+  const { t } = useI18n();
+  return (
+    // En móvil no caben: se desliza en horizontal y el borde se difumina.
+    <div className="max-w-full overflow-x-auto no-scrollbar fade-x md:[-webkit-mask-image:none] md:[mask-image:none] -mx-5 px-5 md:mx-0 md:px-0">
+      <div role="group" aria-label={t.projects.label} className="inline-flex gap-0.5 p-1 rounded-full bg-veil/[0.05]">
+        {FILTER_COUNTS.map(({ key, count }) => {
+          const on = key === active;
+          return (
+            <button
+              key={key}
+              onClick={() => onChange(key)}
+              aria-pressed={on}
+              className={`relative h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${on ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
+            >
+              {on && (
+                <motion.span
+                  layoutId="filter-pill"
+                  transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
+                  className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_2px_rgba(14,13,20,0.08)] ring-1 ring-veil/[0.08]"
+                />
+              )}
+              <span className="relative">
+                {t.projects.filters[key]}
+                <span className="ml-1.5 font-mono text-xs text-ink-faint tabular-nums">{count}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const ProjectCard = ({ project, index, onOpen }) => {
+  const { t } = useI18n();
+  const extra = project.stack.length - 3;
+
+  return (
+    <button
+      onClick={onOpen}
+      aria-label={`${t.projects.viewDetails}: ${project.title}`}
+      // Al filtrar entran escalonadas, 40 ms entre una y otra y como mucho 240 ms.
+      style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
+      className="anim-rise card-lift group w-full h-full text-left flex flex-col p-2 rounded-[22px] border border-veil/[0.08] bg-surface hover:border-veil/[0.16] hover:shadow-[0_1px_2px_rgba(14,13,20,0.04),0_16px_32px_-20px_rgba(46,16,101,0.3)]"
+    >
+      <div className="aspect-video rounded-[15px] overflow-hidden bg-page-alt">
+        <ProjectCover project={project} className="transition-transform duration-500 ease-out group-hover:scale-[1.03]" initialsClassName="text-4xl" />
+      </div>
+      <div className="px-3 pt-4 pb-2.5 flex flex-col flex-grow w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.06em] uppercase text-ink-faint">
+          <span>{t.projects.filters[project.category]}</span>
+          {project.badge && (
+            <>
+              <span className="w-[3px] h-[3px] rounded-full bg-ink-faint/50" aria-hidden="true"></span>
+              <span className="text-accent-ink">{t.projects.badges[project.badge]}</span>
+            </>
+          )}
+        </div>
+        <h3 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-ink [overflow-wrap:anywhere]">{project.title}</h3>
+        <p className="mt-0.5 text-sm text-ink-soft">{t.projects.items[project.key].subtitle}</p>
+        <div className="mt-auto pt-4 flex flex-wrap gap-1.5">
+          {project.stack.slice(0, 3).map((tag) => <TechTag key={tag}>{tag}</TechTag>)}
+          {extra > 0 && <TechTag>+{extra}</TechTag>}
+        </div>
+      </div>
+    </button>
+  );
+};
+
+// --- FORMULARIO DE CONTACTO ---
+// Etiquetas visibles encima de cada campo: las flotantes desaparecían al
+// escribir y en móvil se solapaban con el texto.
+const FIELD = "w-full rounded-xl border border-veil/15 bg-page px-3.5 text-base text-ink placeholder:text-ink-faint transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-accent-ink focus:ring-4 focus:ring-accent/15";
+
 const ContactForm = () => {
   const { t } = useI18n();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   // idle -> sending -> (sent | mail | error)
   const [status, setStatus] = useState('idle');
-  const [focusedField, setFocusedField] = useState(null);
   const timers = useRef([]);
   const isSubmitting = status === 'sending';
+  const f = t.contact.form;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -855,7 +823,6 @@ const ContactForm = () => {
     e.preventDefault();
     setStatus('sending');
 
-    const f = t.contact.form;
     const subject = fill(f.subject, { name: formData.name });
 
     // Con endpoint configurado el mensaje llega de verdad al buzón. Sin él,
@@ -898,75 +865,31 @@ const ContactForm = () => {
     setFormData({ name: '', email: '', message: '' });
   };
 
-  const inputClasses = "w-full bg-transparent border-none text-ink placeholder-transparent focus:outline-none focus:ring-0 peer relative z-10 pt-2";
-  const labelClasses = "absolute left-0 top-1 text-xs text-purple-400 transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-ink-faint peer-placeholder-shown:top-6 peer-focus:top-1 peer-focus:text-xs peer-focus:text-purple-400 flex items-center gap-2 pointer-events-none z-0";
-  const containerClasses = (field) => `relative border-b border-veil/20 pt-6 pb-2 focus-within:border-purple-500 transition-all overflow-hidden group ${focusedField === field ? 'shadow-[0_4px_20px_-5px_rgba(168,85,247,0.5)]' : ''}`;
-
   if (status === 'sent' || status === 'mail' || status === 'error') {
     return <ContactSent status={status} onReset={reset} />;
   }
 
   return (
-    <motion.form
-      initial={{ opacity: 0, x: 30 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
+    <form
       onSubmit={handleSubmit}
-      className="bg-surface/80 backdrop-blur-2xl p-8 md:p-10 rounded-[2rem] border border-purple-500/20 w-full shadow-[0_0_40px_rgba(168,85,247,0.15)] relative overflow-hidden group"
+      className="p-6 md:p-8 rounded-3xl bg-surface border border-veil/[0.08] shadow-[0_1px_2px_rgba(14,13,20,0.04),0_24px_48px_-32px_rgba(46,16,101,0.3)] flex flex-col gap-5"
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-transparent to-cyan-900/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-      <div className="absolute -top-20 -right-20 w-40 h-40 bg-purple-500/30 rounded-full blur-[80px] pointer-events-none animate-pulse"></div>
-       <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-cyan-500/30 rounded-full blur-[80px] pointer-events-none animate-pulse delay-700"></div>
-
-      <div className="space-y-6 relative z-10">
-        <div className={containerClasses('name')} onFocus={() => setFocusedField('name')} onBlur={() => setFocusedField(null)}>
-           <input 
-             type="text" id="name" name="name" required placeholder={t.contact.form.name}
-             value={formData.name} onChange={handleChange}
-             className={inputClasses}
-           />
-           <label htmlFor="name" className={labelClasses}>
-             <FaUser/> {t.contact.form.name}
-           </label>
-           <div className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-purple-500 to-cyan-500 transition-all duration-500 ${focusedField === 'name' ? 'w-full' : 'w-0'}`}></div>
-        </div>
-
-        <div className={containerClasses('email')} onFocus={() => setFocusedField('email')} onBlur={() => setFocusedField(null)}>
-           <input 
-             type="email" id="email" name="email" required placeholder={t.contact.form.email}
-             value={formData.email} onChange={handleChange}
-             className={inputClasses}
-           />
-           <label htmlFor="email" className={labelClasses}>
-             <FaEnvelope/> {t.contact.form.email}
-           </label>
-           <div className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-cyan-500 to-purple-500 transition-all duration-500 ${focusedField === 'email' ? 'w-full' : 'w-0'}`}></div>
-        </div>
-
-        <div className={containerClasses('message')} onFocus={() => setFocusedField('message')} onBlur={() => setFocusedField(null)}>
-           <textarea 
-             id="message" name="message" required rows="4" placeholder={t.contact.form.message}
-             value={formData.message} onChange={handleChange}
-             className={`${inputClasses} resize-none`}
-           ></textarea>
-           <label htmlFor="message" className={labelClasses}>
-             <FaPen/> {t.contact.form.message}
-           </label>
-           <div className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-pink-500 to-purple-500 transition-all duration-500 ${focusedField === 'message' ? 'w-full' : 'w-0'}`}></div>
-        </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="name" className="text-sm font-medium text-ink">{f.name}</label>
+        <input id="name" name="name" type="text" required autoComplete="name" value={formData.name} onChange={handleChange} className={`${FIELD} h-12`} />
       </div>
-
-      <div className="mt-8 relative z-10">
-        <NeonButton className="w-full justify-center relative overflow-hidden group" disabled={isSubmitting} primary={true}>
-          {isSubmitting ? (
-             <span className="flex items-center gap-2"><FaCheckCircle className="animate-bounce text-green-300"/> {t.contact.form.sending}</span>
-          ) : (
-             <span className="flex items-center gap-2">{t.contact.form.send} <FaRegPaperPlane className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform animate-pulse"/></span>
-          )}
-        </NeonButton>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="email" className="text-sm font-medium text-ink">{f.email}</label>
+        <input id="email" name="email" type="email" required autoComplete="email" value={formData.email} onChange={handleChange} className={`${FIELD} h-12`} />
       </div>
-    </motion.form>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="message" className="text-sm font-medium text-ink">{f.message}</label>
+        <textarea id="message" name="message" required rows="5" value={formData.message} onChange={handleChange} className={`${FIELD} py-3 min-h-[8.5rem] resize-y`}></textarea>
+      </div>
+      <NeonButton className="w-full mt-1" disabled={isSubmitting} iconEnd={isSubmitting ? null : <LuSend />}>
+        {isSubmitting ? f.sending : f.send}
+      </NeonButton>
+    </form>
   );
 };
 
@@ -984,185 +907,47 @@ const ContactSent = ({ status, onReset }) => {
   const body = failed ? f.errorBody : status === 'sent' ? f.sentBody : f.okBody;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
+    <div
       role={failed ? 'alert' : 'status'}
-      className={`bg-surface/80 backdrop-blur-2xl p-8 md:p-10 rounded-[2rem] border w-full relative overflow-hidden text-center ${
-        failed
-          ? 'border-red-500/40 shadow-[0_0_40px_rgba(239,68,68,0.15)]'
-          : 'border-green-500/30 shadow-[0_0_40px_rgba(34,197,94,0.15)]'
-      }`}
+      className="anim-pop p-8 md:p-10 rounded-3xl bg-surface border border-veil/[0.08] text-center flex flex-col items-center gap-4"
     >
-      <div className={`absolute -top-20 -right-20 w-40 h-40 rounded-full blur-[80px] pointer-events-none ${failed ? 'bg-red-500/20' : 'bg-green-500/20'}`}></div>
-
-      <div className="relative z-10 flex flex-col items-center gap-4">
-        <div className={`w-16 h-16 rounded-full border flex items-center justify-center ${
-          failed ? 'bg-red-500/15 border-red-500/30' : 'bg-green-500/15 border-green-500/30'
-        }`}>
-          {failed ? <FaTimes className="text-3xl text-red-400" /> : <FaCheckCircle className="text-3xl text-green-400" />}
-        </div>
-        <h3 className="text-2xl font-bold text-ink">{heading}</h3>
-        <p className="text-ink-soft text-sm leading-relaxed max-w-sm">{body}</p>
-
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 font-bold text-sm underline underline-offset-4 break-all"
-        >
-          <FaEnvelope className="flex-shrink-0" /> {f.writeTo} {CONTACT_EMAIL}
-        </a>
-
-        <button
-          onClick={onReset}
-          className="mt-2 text-ink-faint hover:text-ink text-sm transition-colors underline underline-offset-4"
-        >
-          {f.again}
-        </button>
+      <div className={`w-14 h-14 rounded-full flex items-center justify-center ${failed ? 'bg-red-500/10' : 'bg-green-500/10'}`}>
+        {failed ? <LuX className="text-2xl text-red-400" aria-hidden="true" /> : <LuCheck className="text-2xl text-green-400" aria-hidden="true" />}
       </div>
-    </motion.div>
-  );
-};
+      <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink">{heading}</h3>
+      <p className="text-ink-soft text-[15px] leading-relaxed max-w-sm">{body}</p>
 
-// Clases completas (Tailwind no puede resolver `bg-${color}-600/20` en runtime).
-const CARD_COLORS = {
-    purple:  { glow: "bg-purple-600/20",  hover: "group-hover:bg-purple-500/30",  card: "" },
-    indigo:  { glow: "bg-indigo-600/20",  hover: "group-hover:bg-indigo-500/30",  card: "hover:bg-indigo-900/20" },
-    fuchsia: { glow: "bg-fuchsia-600/20", hover: "group-hover:bg-fuchsia-500/30", card: "hover:bg-fuchsia-900/20" },
-    cyan:    { glow: "bg-cyan-600/20",    hover: "group-hover:bg-cyan-500/30",    card: "hover:bg-cyan-900/20" },
-};
+      <a
+        href={`mailto:${CONTACT_EMAIL}`}
+        className="text-accent-ink font-semibold text-sm underline underline-offset-4 [overflow-wrap:anywhere]"
+      >
+        {f.writeTo} {CONTACT_EMAIL}
+      </a>
 
-const Card = ({ children, className = "", color = "purple", onClick }) => {
-    const c = CARD_COLORS[color] || CARD_COLORS.purple;
-
-    return (
-        <div className="h-full" onClick={onClick}>
-            <div className={`bg-surface/60 backdrop-blur-xl border border-veil/10 p-6 rounded-3xl relative overflow-hidden group flex flex-col h-full shadow-2xl transition-all duration-300 cursor-pointer ${className} ${c.hover} ${c.card}`}>
-                <div className={`absolute -right-10 -top-10 w-32 h-32 ${c.glow} rounded-full blur-3xl transition-colors pointer-events-none ${c.hover}`}></div>
-                <div className="relative z-10 flex flex-col h-full">
-                    {children}
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const TypewriterText = ({ texts }) => {
-  const [index, setIndex] = useState(0);
-  const [subIndex, setSubIndex] = useState(0);
-  const [reverse, setReverse] = useState(false);
-  const [blink, setBlink] = useState(true);
-
-  // Todo cambio de estado ocurre dentro del timeout, nunca en el cuerpo del
-  // efecto (evita renders en cascada).
-  useEffect(() => {
-    const current = texts[index] ?? "";
-
-    if (!reverse && subIndex >= current.length) {
-      const t = setTimeout(() => setReverse(true), 1000);
-      return () => clearTimeout(t);
-    }
-    if (reverse && subIndex === 0) {
-      const t = setTimeout(() => {
-        setReverse(false);
-        setIndex((prev) => (prev + 1) % texts.length);
-      }, 300);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => {
-      setSubIndex((prev) => prev + (reverse ? -1 : 1));
-    }, reverse ? 75 : 150);
-    return () => clearTimeout(t);
-  }, [subIndex, index, reverse, texts]);
-
-  useEffect(() => {
-    const timeout2 = setInterval(() => setBlink((prev) => !prev), 500);
-    return () => clearInterval(timeout2);
-  }, []);
-
-  return (
-    <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 font-mono min-h-[1.5em] inline-block font-bold">
-      {texts[index].substring(0, subIndex)}
-      <span className={`text-ink ${blink ? "opacity-100" : "opacity-0"}`}>|</span>
-    </span>
-  );
-};
-
-// Partículas precalculadas a nivel de módulo: nada de Math.random() ni window
-// durante el render (impuro y rompe con renderizado concurrente).
-const PARTICLES = Array.from({ length: 20 }, (_, i) => {
-    // Secuencia de baja discrepancia: reparte sin agrupar y es determinista.
-    const frac = (n) => (i * n) % 1;
-    return {
-        left: frac(0.6180339887) * 100,
-        top: frac(0.7548776662) * 100,
-        opacity: 0.1 + frac(0.4142135624) * 0.5,
-        drift: -40 - frac(0.3027756377) * 60,
-        duration: 10 + frac(0.5436890127) * 10,
-    };
-});
-
-const BackgroundParticles = () => (
-    <div className="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
-        {PARTICLES.map((p, i) => (
-            <motion.div
-                key={i}
-                style={{ left: `${p.left}%`, top: `${p.top}%` }}
-                initial={{ y: 0, opacity: p.opacity }}
-                animate={{ y: p.drift, opacity: 0 }}
-                transition={{ duration: p.duration, repeat: Infinity, ease: "linear" }}
-                className="absolute w-1 h-1 bg-purple-400 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)]"
-            />
-        ))}
+      <button onClick={onReset} className="mt-1 text-ink-faint hover:text-ink text-sm transition-colors underline underline-offset-4">
+        {f.again}
+      </button>
     </div>
-);
-
-const ScrollToTopButton = () => {
-  const { scrollYProgress } = useScroll();
-  const [showButton, setShowButton] = useState(false);
-
-  useEffect(() => {
-    return scrollYProgress.on("change", (latest) => {
-      setShowButton(latest > 0.1);
-    });
-  }, [scrollYProgress]);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  return (
-    <AnimatePresence>
-      {showButton && (
-        <motion.button
-          initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0 }}
-          onClick={scrollToTop}
-          className="fixed bottom-8 right-8 z-50 p-4 bg-purple-600 text-white rounded-full shadow-lg hover:bg-purple-700 transition-colors focus:outline-none"
-        >
-          <FaArrowUp className="text-xl" />
-        </motion.button>
-      )}
-    </AnimatePresence>
   );
 };
 
-// --- ASISTENTE IA MEJORADO (MODERNO Y ANIMADO) ---
+// --- CHAT DIRECTO ---
 const TypingIndicator = () => (
-  <div className="flex gap-1 px-3 py-2.5 bg-veil/10 rounded-2xl rounded-tl-sm w-fit">
+  <div className="flex gap-1 px-3.5 py-3 bg-veil/[0.07] rounded-[18px] rounded-bl-md w-fit" aria-hidden="true">
     {[0, 0.15, 0.3].map((delay) => (
       <motion.span
         key={delay}
-        animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
+        animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
         transition={{ duration: 0.9, repeat: Infinity, delay }}
-        className="w-1.5 h-1.5 bg-purple-400 rounded-full"
+        className="w-1.5 h-1.5 bg-ink-faint rounded-full"
       />
     ))}
   </div>
 );
 
-// Panel de contacto rápido. Antes imitaba un chat con IA ("NeyraBot AI",
-// "Online & Ready") pero no tenía dónde escribir: parecía roto. Ahora el campo
-// de texto funciona de verdad — abre WhatsApp con el mensaje ya redactado — y
-// el encabezado dice lo que realmente pasa.
+// Panel de contacto rápido. El campo de texto abre WhatsApp con el mensaje ya
+// redactado. En móvil es una hoja que sube desde abajo; en escritorio, un
+// panel que crece desde el botón (abajo a la derecha).
 const SmartAssistant = () => {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -1171,7 +956,6 @@ const SmartAssistant = () => {
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
-  const panelRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1186,7 +970,8 @@ const SmartAssistant = () => {
       timers.push(setTimeout(() => {
         setMessages((prev) => [...prev, { from: "bot", text: t.chat.greeting2 }]);
         setShowTyping(false);
-        inputRef.current?.focus();
+        // En móvil el foco abriría el teclado y taparía la hoja.
+        if (window.matchMedia("(min-width: 640px)").matches) inputRef.current?.focus();
       }, 700));
     }, 500));
     return () => timers.forEach(clearTimeout);
@@ -1221,199 +1006,201 @@ const SmartAssistant = () => {
   };
 
   const quickActions = [
-    { icon: <FaLaptopCode />, text: t.chat.actions.services, onClick: () => goTo("servicios") },
-    { icon: <FaStar />, text: t.chat.actions.experience, onClick: () => goTo("proyectos") },
-    { icon: <FaRocket />, text: t.chat.actions.pricing, onClick: () => goTo("planes") },
-    { icon: <FaWhatsapp />, text: t.chat.actions.quote, link: SOCIAL_LINKS.whatsapp },
+    { text: t.chat.actions.services, onClick: () => goTo("servicios") },
+    { text: t.chat.actions.experience, onClick: () => goTo("proyectos") },
+    { text: t.chat.actions.pricing, onClick: () => goTo("planes") },
+    { text: t.chat.actions.quote, link: SOCIAL_LINKS.whatsapp },
   ];
+  const chip = "press inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-veil/10 bg-veil/[0.04] hover:bg-veil/[0.08] text-sm text-ink";
 
   return (
-    <div className="fixed bottom-6 left-6 z-[99999]">
+    // Por debajo de los modales (z 10000) y por encima de la barra (z 50).
+    <div className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[60]">
       <AnimatePresence>
         {open && (
-          <motion.div
-            ref={panelRef}
-            role="dialog"
-            aria-label={t.chat.title}
-            // La entrada no toca la opacidad: si la animación no corre, el
-            // panel se ve igual en vez de quedarse invisible.
-            initial={{ y: 14, scale: 0.97 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            style={{ transformOrigin: "bottom left" }}
-            className="absolute bottom-[4.5rem] left-0 w-[min(92vw,22rem)] bg-surface/95 backdrop-blur-2xl border border-veil/10 rounded-3xl overflow-hidden shadow-[0_24px_60px_-20px_rgba(88,28,135,0.55)] flex flex-col"
-          >
-            {/* Cabecera */}
-            <div className="flex items-center gap-3 p-4 border-b border-veil/10">
-              <div className="relative flex-shrink-0">
-                <img src="/mi-foto.webp" alt="César Neyra" width="44" height="44" loading="lazy" decoding="async" className="w-11 h-11 rounded-full object-cover ring-2 ring-purple-500/40" />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-surface rounded-full"></span>
+          <ExitLayer key="chat">
+            <div className="anim-fade sm:hidden fixed inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden="true"></div>
+            <div
+              role="dialog"
+              aria-label={t.chat.title}
+              className="anim-chat fixed inset-x-0 bottom-0 max-h-[85dvh] rounded-t-3xl sm:absolute sm:inset-x-auto sm:bottom-[4.5rem] sm:right-0 sm:w-[23rem] sm:max-h-none sm:rounded-3xl bg-surface border border-veil/10 shadow-[0_1px_2px_rgba(14,13,20,0.08),0_24px_60px_-20px_rgba(14,13,20,0.45)] flex flex-col overflow-hidden"
+            >
+              {/* Asa de la hoja: solo en móvil. */}
+              <div className="sm:hidden flex justify-center pt-2" aria-hidden="true">
+                <span className="w-9 h-[5px] rounded-full bg-veil/20"></span>
               </div>
-              <div className="min-w-0 flex-grow">
-                <h4 className="font-bold text-ink text-sm leading-tight truncate">{t.chat.title}</h4>
-                <p className="text-[11px] text-ink-soft truncate">{t.chat.subtitle}</p>
-              </div>
-              <button
-                onClick={toggleOpen}
-                aria-label={t.projects.modal.close}
-                className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full text-ink-soft hover:text-ink hover:bg-veil/10 transition-colors"
-              >
-                <FaTimes />
-              </button>
-            </div>
 
-            {/* Conversación */}
-            <div className="px-4 py-4 max-h-64 overflow-y-auto flex flex-col gap-2.5 custom-scrollbar">
-              {messages.map((msg, i) => {
-                if (msg.from === "note") {
+              <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-veil/[0.06]">
+                <div className="relative flex-shrink-0">
+                  <img src="/mi-foto.webp" alt="" width="40" height="40" loading="lazy" decoding="async" className="w-10 h-10 rounded-full object-cover" />
+                  <span className="absolute -bottom-px -right-px w-3 h-3 bg-green-500 border-2 border-surface rounded-full" aria-hidden="true"></span>
+                </div>
+                <div className="min-w-0 flex-grow">
+                  <h2 className="font-semibold text-ink text-[15px] leading-tight truncate">{t.chat.title}</h2>
+                  <p className="text-[13px] text-ink-soft truncate">{t.chat.subtitle}</p>
+                </div>
+                <button
+                  onClick={toggleOpen}
+                  aria-label={t.projects.modal.close}
+                  className="press w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-full bg-veil/[0.06] hover:bg-veil/[0.1] text-ink-soft hover:text-ink"
+                >
+                  <LuX aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="px-4 sm:px-5 py-4 max-h-64 overflow-y-auto overscroll-contain flex flex-col gap-2 custom-scrollbar" aria-live="polite">
+                {messages.map((msg, i) => {
+                  if (msg.from === "note") {
+                    return (
+                      <p key={i} className="anim-fade text-xs text-ink-faint leading-relaxed text-center px-2 py-1">
+                        {msg.text}
+                      </p>
+                    );
+                  }
+                  const mine = msg.from === "me";
                   return (
-                    <p key={i} className="text-[11px] text-ink-faint leading-relaxed text-center px-2 py-1">
+                    <div
+                      key={i}
+                      className={`anim-rise px-3.5 py-2.5 rounded-[18px] text-[15px] leading-snug max-w-[85%] [overflow-wrap:anywhere] ${
+                        mine ? "bg-accent text-white rounded-br-md self-end" : "bg-veil/[0.07] text-ink rounded-bl-md self-start"
+                      }`}
+                    >
                       {msg.text}
-                    </p>
-                  );
-                }
-                const mine = msg.from === "me";
-                return (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed max-w-[85%] ${
-                      mine
-                        ? "bg-purple-600 text-white rounded-br-sm self-end"
-                        : "bg-veil/10 text-ink rounded-tl-sm self-start"
-                    }`}
-                  >
-                    {msg.text}
-                  </motion.div>
-                );
-              })}
-              {showTyping && <TypingIndicator />}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Accesos rápidos */}
-            <div className="px-4 pb-3">
-              <p className="text-[10px] text-ink-soft font-bold uppercase tracking-wider mb-2">{t.chat.suggestions}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {quickActions.map((qa, i) => {
-                  const cls = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-veil/5 hover:bg-purple-500/15 border border-veil/10 hover:border-purple-500/40 text-xs text-ink-soft hover:text-ink transition-colors";
-                  return qa.link ? (
-                    <a key={i} href={qa.link} target="_blank" rel="noreferrer" className={cls}>
-                      <span className="text-purple-400">{qa.icon}</span> {qa.text}
-                    </a>
-                  ) : (
-                    <button key={i} onClick={qa.onClick} className={cls}>
-                      <span className="text-purple-400">{qa.icon}</span> {qa.text}
-                    </button>
+                    </div>
                   );
                 })}
+                {showTyping && <TypingIndicator />}
+                <div ref={messagesEndRef} />
               </div>
-            </div>
 
-            {/* Escribir: el texto se envía por WhatsApp, no se queda en el aire */}
-            <form onSubmit={sendDraft} className="flex items-center gap-2 p-3 border-t border-veil/10 bg-veil/5">
-              <label htmlFor="chat-draft" className="sr-only">{t.chat.inputPlaceholder}</label>
-              <input
-                id="chat-draft"
-                ref={inputRef}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder={t.chat.inputPlaceholder}
-                className="flex-grow min-w-0 bg-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none px-2 py-1.5"
-              />
-              <button
-                type="submit"
-                disabled={!draft.trim()}
-                aria-label={t.chat.send}
-                className="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-full bg-purple-600 text-white transition-all hover:bg-purple-500 disabled:opacity-40 disabled:pointer-events-none"
-              >
-                <FaPaperPlane className="text-xs" />
-              </button>
-            </form>
-          </motion.div>
+              <div className="px-4 sm:px-5 pb-4">
+                <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink-faint mb-2">{t.chat.suggestions}</p>
+                <div className="flex flex-wrap gap-2">
+                  {quickActions.map((qa) =>
+                    qa.link ? (
+                      <a key={qa.text} href={qa.link} target="_blank" rel="noreferrer" className={chip}>
+                        <FaWhatsapp className="text-base text-green-500" aria-hidden="true" /> {qa.text}
+                      </a>
+                    ) : (
+                      <button key={qa.text} onClick={qa.onClick} className={chip}>
+                        {qa.text}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+
+              {/* Escribir: el texto se envía por WhatsApp, no se queda en el aire */}
+              <form onSubmit={sendDraft} className="flex items-center gap-2 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-veil/[0.06]">
+                <label htmlFor="chat-draft" className="sr-only">{t.chat.inputPlaceholder}</label>
+                <input
+                  id="chat-draft"
+                  ref={inputRef}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={t.chat.inputPlaceholder}
+                  className="flex-grow min-w-0 h-11 px-4 rounded-full border border-veil/10 bg-veil/[0.04] text-base sm:text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:border-accent-ink focus:ring-4 focus:ring-accent/15 transition-[border-color,box-shadow]"
+                />
+                <button
+                  type="submit"
+                  disabled={!draft.trim()}
+                  aria-label={t.chat.send}
+                  className="press w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-full bg-accent text-white hover:bg-accent-hover disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  <LuArrowUp className="text-lg" aria-hidden="true" />
+                </button>
+              </form>
+            </div>
+          </ExitLayer>
         )}
       </AnimatePresence>
 
-      <motion.button
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
+      {/* En móvil, con la hoja abierta, el botón se oculta: la hoja ya tiene su X. */}
+      <button
         onClick={toggleOpen}
         aria-label={t.chat.title}
         aria-expanded={open}
-        className={`w-14 h-14 rounded-full flex items-center justify-center relative transition-colors shadow-[0_8px_30px_-6px_rgba(147,51,234,0.7)] ${
-          open ? "bg-surface text-purple-500 border border-veil/15" : "bg-gradient-to-br from-purple-600 to-indigo-600 text-white"
-        }`}
+        className={`press w-14 h-14 rounded-full items-center justify-center bg-accent text-white hover:bg-accent-hover shadow-[0_1px_2px_rgba(0,0,0,0.2),0_12px_28px_-8px_rgb(var(--accent)/0.6)] ${open ? "hidden sm:flex" : "flex"}`}
       >
-        {open ? <FaTimes className="text-lg" /> : <FaCommentDots className="text-2xl" />}
-        {!open && <span className="absolute inset-0 rounded-full border border-purple-400/40 animate-ping"></span>}
-      </motion.button>
+        <span key={open ? "x" : "chat"} className="anim-pop flex" aria-hidden="true">
+          {open ? <LuX className="text-xl" /> : <LuMessageCircle className="text-2xl" />}
+        </span>
+      </button>
     </div>
   );
 };
 
-// --- SECCIÓN DE TESTIMONIOS (MARQUEE ANIMADO) ---
-const TestimonialCard = ({ person, copy }) => {
-  const a = TESTIMONIAL_ACCENT[person.color] ?? TESTIMONIAL_ACCENT.purple;
-  return (
-  <div className={`relative w-[340px] md:w-[400px] flex-shrink-0 bg-surface/80 backdrop-blur-xl border border-veil/10 rounded-3xl p-6 mx-4 overflow-hidden group ${a.border} transition-colors duration-300`}>
-    <div className={`absolute -top-16 -right-16 w-40 h-40 ${a.glow} rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`}></div>
-    <FaCommentDots className={`text-3xl ${a.quote} mb-4`} />
-    <p className="text-ink-soft text-sm leading-relaxed mb-6 relative z-10">"{copy.text}"</p>
-    <div className="flex items-center gap-3 relative z-10">
-      <div className={`w-11 h-11 rounded-full bg-gradient-to-tr ${a.avatar} to-purple-600 flex items-center justify-center font-black text-white text-sm shadow-lg flex-shrink-0`}>
-        {person.initials}
-      </div>
-      <div className="min-w-0">
-        <h5 className="text-ink font-bold text-sm truncate">{person.name}</h5>
-        <p className="text-ink-faint text-xs truncate">{copy.role}</p>
-      </div>
-      <div className="ml-auto flex gap-0.5 text-yellow-400 text-xs">
-        {[...Array(person.rating)].map((_, i) => <FaStar key={i} />)}
-      </div>
-    </div>
-  </div>
-  );
-};
-
+// --- SECCIÓN DE TESTIMONIOS (apagada: ver SHOW_TESTIMONIALS) ---
+// Rejilla quieta en vez de cinta infinita: una reseña se lee, no se persigue.
 const TestimonialsSection = () => {
   const { t } = useI18n();
-  const half = Math.ceil(TESTIMONIALS_META.length / 2);
-  const rowA = TESTIMONIALS_META.slice(0, half);
-  const rowB = TESTIMONIALS_META.slice(half);
 
   return (
-    <section id="testimonios" className="py-24 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[150px] pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto px-6 mb-14 relative z-10">
-        <div className="text-center">
-          <span className="text-purple-400 font-bold tracking-widest uppercase mb-2 text-sm bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">{t.testimonials.label}</span>
-          <h4 className="text-4xl md:text-5xl font-bold mt-4">{t.testimonials.heading}</h4>
-          <p className="text-ink-soft mt-4 max-w-2xl mx-auto">{t.testimonials.sub}</p>
-        </div>
-      </div>
-
-      {/* Difuminado en los bordes */}
-      <div className="absolute inset-y-0 left-0 w-24 md:w-40 bg-gradient-to-r from-page to-transparent z-20 pointer-events-none"></div>
-      <div className="absolute inset-y-0 right-0 w-24 md:w-40 bg-gradient-to-l from-page to-transparent z-20 pointer-events-none"></div>
-
-      <div className="marquee-pause space-y-6 relative z-10">
-        {/* Fila 1 */}
-        <div className="flex w-max animate-marquee">
-          {[...rowA, ...rowA].map((person, i) => <TestimonialCard key={`a-${i}`} person={person} copy={t.testimonials.items[person.key]} />)}
-        </div>
-        {/* Fila 2 (sentido opuesto) */}
-        <div className="flex w-max animate-marquee-reverse">
-          {[...rowB, ...rowB].map((person, i) => <TestimonialCard key={`b-${i}`} person={person} copy={t.testimonials.items[person.key]} />)}
-        </div>
+    <section id="testimonios" className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28">
+      <SectionHeading label={t.testimonials.label} title={t.testimonials.heading} sub={t.testimonials.sub} />
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {TESTIMONIALS_META.map((person) => {
+          const copy = t.testimonials.items[person.key];
+          return (
+            <figure key={person.key} className="flex flex-col p-6 rounded-3xl bg-surface border border-veil/[0.08]">
+              <blockquote className="text-[15px] leading-relaxed text-ink">“{copy.text}”</blockquote>
+              <figcaption className="mt-auto pt-6 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-full bg-accent/[0.12] text-accent-ink flex items-center justify-center font-semibold text-sm flex-shrink-0" aria-hidden="true">
+                  {person.initials}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink truncate">{person.name}</span>
+                  <span className="block text-[13px] text-ink-faint truncate">{copy.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          );
+        })}
       </div>
     </section>
   );
 };
 
 // --- SECCIÓN DE PRECIOS DINÁMICA ---
+
+// Tarjeta de plan. "Más popular" se marca con el borde y una etiqueta, sin
+// brillos ni parpadeos: la diferencia se lee, no compite con el resto.
+const PlanCard = ({ title, subtitle, fromLabel, price, description, features, badge, action }) => (
+  <article
+    className={`relative flex flex-col h-full p-6 md:p-7 rounded-3xl bg-surface border ${
+      badge
+        ? 'border-accent-ink/55 shadow-[inset_0_0_0_1px_rgb(var(--accent-ink)/0.25),0_24px_48px_-24px_rgb(var(--accent)/0.45)]'
+        : 'border-veil/[0.08]'
+    }`}
+  >
+    {/* La etiqueta va sobre el borde: no ocupa sitio, así el título y el
+        precio quedan a la misma altura que en las otras tarjetas. */}
+    {badge && (
+      <span className="absolute -top-3 left-6 h-6 inline-flex items-center px-2.5 rounded-full bg-accent text-white text-xs font-semibold whitespace-nowrap">
+        {badge}
+      </span>
+    )}
+    <h3 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h3>
+    <p className="mt-1 text-sm text-ink-soft">{subtitle}</p>
+    <div className="mt-7 flex flex-col gap-0.5">
+      {fromLabel && <span className="text-[13px] text-ink-faint">{fromLabel}</span>}
+      {/* Cifras tabulares: no bailan al cambiar de moneda. Nunca se cortan. */}
+      <span className="text-[2.75rem] md:text-5xl leading-[1.05] font-semibold tracking-[-0.035em] tabular-nums whitespace-nowrap">{price}</span>
+    </div>
+    <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">{description}</p>
+    <div className="h-px bg-veil/[0.08] my-6"></div>
+    <ul className="flex flex-col gap-3 flex-grow">
+      {features.map((feat) => (
+        <li key={feat} className="flex items-start gap-2.5 text-[15px] leading-snug text-ink-soft">
+          <LuCheck className="text-lg text-accent-ink flex-shrink-0 mt-px" aria-hidden="true" />
+          <span>{feat}</span>
+        </li>
+      ))}
+    </ul>
+    <div className="mt-7">{action}</div>
+  </article>
+);
+
 const PricingSection = () => {
     const { t } = useI18n();
     const { currency } = useCurrency();
@@ -1421,159 +1208,90 @@ const PricingSection = () => {
     const [selectedKey, setSelectedKey] = useState(null);
     const selectedCategory = selectedKey ? PRICING_META.find(p => p.key === selectedKey) : null;
     const selectedCopy = selectedKey ? t.pricing.categories[selectedKey] : null;
+    const backRef = useRef(null);
+
+    // El botón pulsado desaparece al cambiar de vista: el foco pasa a "Volver"
+    // para que quien navega con teclado no se pierda.
+    useEffect(() => {
+        if (selectedKey) backRef.current?.focus({ preventScroll: true });
+    }, [selectedKey]);
 
     // Los mensajes de WhatsApp llevan el precio ya convertido a la moneda del visitante.
     const quoteLink = (msg, price) =>
         `${SOCIAL_LINKS.whatsapp}?text=${encodeURIComponent(fill(msg, { price: formatPrice(price, currency) }))}`;
 
     return (
-        <section id="planes" className="py-24 px-6 relative min-h-screen flex flex-col justify-center">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-purple-600/10 rounded-full blur-[150px] pointer-events-none"></div>
-
-            <div className="max-w-7xl mx-auto relative z-10 w-full">
-                <div className="text-center mb-16">
-                   <span className="text-purple-400 font-bold tracking-widest uppercase mb-2 text-sm bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">{t.pricing.label}</span>
-                   <h4 className="text-4xl md:text-5xl font-bold mt-4">
-                       {selectedCopy ? fill(t.pricing.headingDetail, { category: selectedCopy.title }) : t.pricing.heading}
-                   </h4>
-                   <p className="text-ink-soft mt-4 max-w-2xl mx-auto">
-                       {selectedCopy ? t.pricing.subDetail : t.pricing.sub}
-                   </p>
-                   <div className="mt-6 flex justify-center">
-                       <CurrencySwitcher />
-                   </div>
-                </div>
-
-                <AnimatePresence mode="wait">
-                    {!selectedCategory ? (
-                        /* VISTA 1: CATEGORÍAS PRINCIPALES */
-                        <motion.div
-                            key="main-categories"
-                            initial={{ opacity: 0, x: -30 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -30 }}
-                            transition={{ duration: 0.4 }}
-                            className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center"
-                        >
-                            {PRICING_META.map((plan) => {
-                              const copy = t.pricing.categories[plan.key];
-                              const a = PLAN_ACCENT[plan.color] ?? PLAN_ACCENT.purple;
-                              return (
-                                <motion.div
-                                    key={plan.key}
-                                    whileHover={{ scale: 1.05, y: -10 }}
-                                    className={`relative h-full group ${plan.popular ? 'md:-mt-8 md:mb-8' : ''}`}
-                                >
-                                    {plan.popular && <div className={`absolute inset-0 ${a.glow} blur-2xl rounded-3xl animate-pulse`}></div>}
-                                    <div className={`absolute inset-0 bg-gradient-to-b ${a.grad} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`}></div>
-
-                                    <div className={`h-full bg-surface/80 backdrop-blur-xl border ${plan.popular ? `${a.border} shadow-[0_0_30px_rgba(168,85,247,0.3)]` : 'border-veil/10'} p-8 rounded-3xl relative overflow-hidden flex flex-col transition-colors`}>
-                                        {plan.popular && (
-                                            <div className={`absolute top-0 right-0 ${a.badge} text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-lg uppercase tracking-widest animate-pulse`}>
-                                                {t.pricing.popular}
-                                            </div>
-                                        )}
-                                        <h3 className={`text-2xl font-bold ${a.title} mb-1`}>{copy.title}</h3>
-                                        <p className="text-ink-soft text-sm mb-6">{copy.subtitle}</p>
-                                        <div className="mb-6 border-b border-veil/10 pb-6">
-                                            <span className="block text-sm text-ink-faint font-bold uppercase tracking-wider">{t.pricing.from}</span>
-                                            <span className="block text-4xl md:text-5xl font-black text-ink tracking-tighter mt-1 break-words">{formatPrice(plan.price, currency)}</span>
-                                        </div>
-                                        <p className="text-ink-soft text-sm mb-8 leading-relaxed h-16">{copy.description}</p>
-                                        <ul className="space-y-4 mb-8 flex-grow">
-                                            {copy.features.map((feat, i) => (
-                                                <li key={i} className="flex items-start gap-3 text-sm text-ink-soft">
-                                                    <FaCheck className={`${a.check} mt-1 flex-shrink-0 group-hover:scale-125 transition-transform`} />
-                                                    <span>{feat}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                        <NeonButton
-                                            onClick={() => setSelectedKey(plan.key)}
-                                            primary={plan.popular}
-                                            className="w-full justify-center mt-auto"
-                                            icon={<FaEye/>}
-                                        >
-                                            {copy.actionText}
-                                        </NeonButton>
-                                    </div>
-                                </motion.div>
-                              );
-                            })}
-                        </motion.div>
-                    ) : (
-                        /* VISTA 2: SUB-NIVELES (TIERS) */
-                        <motion.div
-                            key="detail-tiers"
-                            initial={{ opacity: 0, x: 30 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 30 }}
-                            transition={{ duration: 0.4 }}
-                            className="w-full"
-                        >
-                            <button
-                                onClick={() => setSelectedKey(null)}
-                                className="text-ink-soft hover:text-ink flex items-center gap-2 mb-8 transition-colors group px-4 py-2 bg-veil/5 rounded-full border border-veil/10 mx-auto md:mx-0"
-                            >
-                                <FaChevronLeft className="group-hover:-translate-x-1 transition-transform"/> {t.pricing.back}
-                            </button>
-
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-                                {selectedCategory.tiers.map((tier) => {
-                                  const tierCopy = t.pricing.tiers[tier.key];
-                                  const ta = PLAN_ACCENT[tier.color] ?? PLAN_ACCENT.purple;
-                                  return (
-                                    <motion.div
-                                        key={tier.key}
-                                        whileHover={{ scale: 1.05, y: -10 }}
-                                        className={`relative h-full group ${tier.popular ? 'md:-mt-8 md:mb-8' : ''}`}
-                                    >
-                                        {tier.popular && <div className={`absolute inset-0 ${ta.glow} blur-2xl rounded-3xl animate-pulse`}></div>}
-                                        <div className={`absolute inset-0 bg-gradient-to-b ${ta.grad} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`}></div>
-
-                                        <div className={`h-full bg-surface/80 backdrop-blur-xl border ${tier.popular ? `${ta.border} shadow-[0_0_30px_rgba(168,85,247,0.3)]` : 'border-veil/10'} p-8 rounded-3xl relative overflow-hidden flex flex-col transition-colors`}>
-                                            {tier.popular && (
-                                                <div className={`absolute top-0 right-0 ${ta.badge} text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-lg uppercase tracking-widest animate-pulse`}>
-                                                    {t.pricing.recommended}
-                                                </div>
-                                            )}
-                                            <h3 className={`text-2xl font-bold ${ta.title} mb-1`}>{tierCopy.title}</h3>
-                                            <p className="text-ink-soft text-sm mb-6">{tierCopy.subtitle}</p>
-                                            <div className="mb-6 border-b border-veil/10 pb-6">
-                                                <span className="block text-4xl md:text-5xl font-black text-ink tracking-tighter break-words">{formatPrice(tier.price, currency)}</span>
-                                            </div>
-                                            <p className="text-ink-soft text-sm mb-8 leading-relaxed h-16">{tierCopy.description}</p>
-                                            <ul className="space-y-4 mb-8 flex-grow">
-                                                {tierCopy.features.map((feat, i) => (
-                                                    <li key={i} className="flex items-start gap-3 text-sm text-ink-soft">
-                                                        <FaCheck className={`${ta.check} mt-1 flex-shrink-0 group-hover:scale-125 transition-transform`} />
-                                                        <span>{feat}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                            <NeonButton
-                                                href={quoteLink(tierCopy.whatsappMsg, tier.price)}
-                                                primary={tier.popular}
-                                                className="w-full justify-center mt-auto"
-                                                icon={<FaWhatsapp/>}
-                                            >
-                                                {t.pricing.quote}
-                                            </NeonButton>
-                                        </div>
-                                    </motion.div>
-                                  );
-                                })}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-
-                {currency !== "PEN" && (
-                    <p className="text-ink-faint text-xs text-center max-w-2xl mx-auto mt-10 leading-relaxed">
-                        {t.pricing.approxNote}
-                    </p>
-                )}
+        <section id="planes" className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <SectionHeading
+                    label={t.pricing.label}
+                    title={selectedCopy ? fill(t.pricing.headingDetail, { category: selectedCopy.title }) : t.pricing.heading}
+                    sub={selectedCopy ? t.pricing.subDetail : t.pricing.sub}
+                />
+                <CurrencySwitcher />
             </div>
+
+            {selectedCategory && (
+                <button
+                    ref={backRef}
+                    onClick={() => setSelectedKey(null)}
+                    className="press mt-8 inline-flex items-center gap-1.5 h-9 pl-2.5 pr-4 rounded-full border border-veil/10 bg-veil/[0.04] hover:bg-veil/[0.08] text-sm font-medium text-ink-soft hover:text-ink"
+                >
+                    <LuChevronLeft className="text-base" aria-hidden="true" /> {t.pricing.back}
+                </button>
+            )}
+
+            {/* La clave remonta la rejilla al cambiar de vista: entra con un
+                desplazamiento corto en CSS, sin depender de framer-motion. */}
+            <div key={selectedKey ?? 'categorias'} className={`anim-rise ${selectedCategory ? 'mt-6' : 'mt-10'} grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch`}>
+                {!selectedCategory
+                    ? PRICING_META.map((plan) => {
+                        const copy = t.pricing.categories[plan.key];
+                        return (
+                            <PlanCard
+                                key={plan.key}
+                                title={copy.title}
+                                subtitle={copy.subtitle}
+                                fromLabel={t.pricing.from}
+                                price={formatPrice(plan.price, currency)}
+                                description={copy.description}
+                                features={copy.features}
+                                badge={plan.popular ? t.pricing.popular : null}
+                                action={
+                                    <NeonButton onClick={() => setSelectedKey(plan.key)} primary={plan.popular} className="w-full">
+                                        {copy.actionText}
+                                    </NeonButton>
+                                }
+                            />
+                        );
+                    })
+                    : selectedCategory.tiers.map((tier) => {
+                        const tierCopy = t.pricing.tiers[tier.key];
+                        return (
+                            <PlanCard
+                                key={tier.key}
+                                title={tierCopy.title}
+                                subtitle={tierCopy.subtitle}
+                                fromLabel={t.pricing.from}
+                                price={formatPrice(tier.price, currency)}
+                                description={tierCopy.description}
+                                features={tierCopy.features}
+                                badge={tier.popular ? t.pricing.recommended : null}
+                                action={
+                                    <NeonButton href={quoteLink(tierCopy.whatsappMsg, tier.price)} primary={tier.popular} icon={<FaWhatsapp />} className="w-full">
+                                        {t.pricing.quote}
+                                    </NeonButton>
+                                }
+                            />
+                        );
+                    })}
+            </div>
+
+            {currency !== "PEN" && (
+                <p className="text-ink-faint text-[13px] text-center max-w-2xl mx-auto mt-8 leading-relaxed">
+                    {t.pricing.approxNote}
+                </p>
+            )}
         </section>
     );
 };
@@ -1589,7 +1307,7 @@ const NAV_SECTIONS = SECTION_IDS
   .map((id, i) => ({ id, i }))
   .filter(({ id }) => SHOW_TESTIMONIALS || id !== 'testimonios');
 
-const LanguageSwitcher = ({ className = "" }) => {
+const LanguageSwitcher = ({ className = "", up = false }) => {
   const { lang, t, changeLang } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -1615,33 +1333,34 @@ const LanguageSwitcher = ({ className = "" }) => {
         onClick={() => setOpen((v) => !v)}
         aria-label={t.lang.switcherAria}
         aria-expanded={open}
-        className="flex items-center gap-2 bg-veil/5 hover:bg-veil/10 border border-veil/10 hover:border-purple-500/40 px-3 py-2 rounded-full text-sm font-bold transition-all"
+        className="press flex items-center gap-2 h-10 px-3 rounded-full border border-veil/10 bg-veil/[0.04] hover:bg-veil/[0.08] text-[13px] font-semibold text-ink"
       >
-        <Flag code={lang} className="w-5 h-3.5" />
-        <span className="uppercase tracking-wider">{lang}</span>
-        <FaChevronDown className={`text-[10px] text-ink/40 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <Flag code={lang} className="w-[18px] h-3" />
+        <span className="uppercase">{lang}</span>
+        <LuChevronDown className={`text-xs text-ink-faint transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.ul
-            initial={{ opacity: 0, y: -8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.96 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-2 w-52 max-h-[60vh] overflow-y-auto custom-scrollbar bg-surface/95 backdrop-blur-xl border border-purple-500/25 rounded-2xl shadow-[0_0_40px_-10px_rgba(168,85,247,0.5)] p-1.5 z-50"
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.12 }}
+            // Crece desde el botón que lo abre, no desde el centro.
+            className={`anim-pop absolute right-0 w-56 max-h-[60vh] overflow-y-auto custom-scrollbar bg-surface border border-veil/10 rounded-2xl shadow-[0_1px_2px_rgba(14,13,20,0.08),0_16px_40px_-12px_rgba(14,13,20,0.35)] p-1.5 z-50 ${
+              up ? 'bottom-full mb-2 origin-bottom-right' : 'top-full mt-2 origin-top-right'
+            }`}
           >
             {LANGUAGES.map((l) => (
               <li key={l.code}>
                 <button
                   onClick={() => { changeLang(l.code); setOpen(false); }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-colors text-left ${
-                    l.code === lang ? 'bg-purple-600/25 text-ink' : 'text-ink-soft hover:bg-veil/5 hover:text-ink'
+                  className={`w-full flex items-center gap-2.5 px-3 h-10 rounded-xl text-sm transition-colors text-left ${
+                    l.code === lang ? 'bg-accent/[0.1] text-ink font-medium' : 'text-ink-soft hover:bg-veil/[0.05] hover:text-ink'
                   }`}
                 >
                   <Flag code={l.code} className="w-5 h-3.5" />
                   <span className="flex-grow truncate">{l.native}</span>
-                  {l.code === lang && <FaCheck className="text-purple-400 text-xs flex-shrink-0" />}
+                  {l.code === lang && <LuCheck className="text-accent-ink flex-shrink-0" aria-hidden="true" />}
                 </button>
               </li>
             ))}
@@ -1665,47 +1384,42 @@ const ThemeToggle = ({ className = "" }) => {
       onClick={toggleTheme}
       aria-label={goingLight ? t.theme.toLight : t.theme.toDark}
       title={goingLight ? t.theme.toLight : t.theme.toDark}
-      className={`relative w-10 h-10 flex items-center justify-center rounded-full bg-veil/5 hover:bg-veil/10 border border-veil/10 hover:border-purple-500/40 transition-all ${className}`}
+      className={`press w-10 h-10 flex items-center justify-center rounded-full border border-veil/10 bg-veil/[0.04] hover:bg-veil/[0.08] text-ink ${className}`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={theme}
-          initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-          exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-          transition={{ duration: 0.2 }}
-          className="absolute inset-0 flex items-center justify-center"
-        >
-          {goingLight ? <FaSun className="text-yellow-400 text-lg" /> : <FaMoon className="text-purple-400 text-lg" />}
-        </motion.span>
-      </AnimatePresence>
+      {/* Se pulsa a menudo: un fundido corto basta, sin giros. */}
+      <span key={theme} className="anim-pop flex" aria-hidden="true">
+        {goingLight ? <LuSun className="text-lg" /> : <LuMoon className="text-lg" />}
+      </span>
     </button>
   );
 };
 
 // Los precios base están en soles; esto solo cambia cómo se muestran.
+// Un <select> nativo: en móvil abre la rueda del sistema, que es lo más cómodo.
 const CurrencySwitcher = () => {
   const { t } = useI18n();
   const { currency, changeCurrency } = useCurrency();
 
   return (
-    <div className="inline-flex items-center gap-2 bg-veil/5 border border-veil/10 rounded-full px-2 py-1.5">
-      <FaCoins className="text-purple-400 ml-1.5 flex-shrink-0" aria-hidden="true" />
-      <label htmlFor="currency" className="sr-only">{t.currency.switcherAria}</label>
-      <select
-        id="currency"
-        value={currency}
-        onChange={(e) => changeCurrency(e.target.value)}
-        aria-label={t.currency.switcherAria}
-        className="bg-transparent text-ink text-sm font-bold pr-1 focus:outline-none focus:ring-2 focus:ring-purple-500/50 rounded cursor-pointer"
-      >
-        {Object.keys(CURRENCIES).map((code) => (
-          <option key={code} value={code} className="bg-surface text-ink">
-            {code}
-          </option>
-        ))}
-      </select>
-    </div>
+    <label htmlFor="currency" className="inline-flex items-center gap-2.5 text-[13px] text-ink-soft flex-shrink-0">
+      {t.currency.label}
+      <span className="relative inline-flex">
+        <select
+          id="currency"
+          value={currency}
+          onChange={(e) => changeCurrency(e.target.value)}
+          aria-label={t.currency.switcherAria}
+          className="appearance-none h-9 pl-3.5 pr-8 rounded-full border border-veil/15 bg-surface text-sm font-semibold text-ink tabular-nums cursor-pointer hover:bg-veil/[0.04] transition-colors"
+        >
+          {Object.keys(CURRENCIES).map((code) => (
+            <option key={code} value={code} className="bg-surface text-ink">
+              {code}
+            </option>
+          ))}
+        </select>
+        <LuChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-faint" aria-hidden="true" />
+      </span>
+    </label>
   );
 };
 
@@ -1714,66 +1428,61 @@ const LanguageModal = ({ onClose }) => {
   const { lang, t, changeLang } = useI18n();
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100001] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+    <ExitLayer
+      className="fixed inset-0 z-[100001] flex items-end sm:items-center justify-center sm:p-4"
     >
-      <motion.div
-        initial={{ scale: 0.92, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.92, opacity: 0 }}
-        className="w-full max-w-lg bg-surface/95 border border-purple-500/30 rounded-3xl p-6 md:p-8 shadow-[0_0_60px_-15px_rgba(168,85,247,0.6)] relative overflow-hidden"
+      <div className="anim-fade absolute inset-0 bg-black/55 backdrop-blur-sm" aria-hidden="true"></div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lang-title"
+        className="anim-modal relative w-full sm:max-w-lg bg-surface border border-veil/10 rounded-t-[28px] sm:rounded-[28px] p-6 md:p-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_32px_80px_-24px_rgba(14,13,20,0.5)]"
       >
-        <div className="absolute -top-24 -right-24 w-56 h-56 bg-purple-600/20 rounded-full blur-[100px] pointer-events-none"></div>
-        <div className="absolute -bottom-24 -left-24 w-56 h-56 bg-cyan-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+        <h2 id="lang-title" className="text-2xl md:text-[28px] font-semibold tracking-[-0.03em] text-ink">{t.lang.modalTitle}</h2>
+        <p className="mt-2 text-ink-soft text-[15px] leading-relaxed">{t.lang.modalSubtitle}</p>
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2">
-            <FaGlobe className="text-2xl text-purple-400" />
-            <h2 className="text-2xl md:text-3xl font-black text-ink">{t.lang.modalTitle}</h2>
-          </div>
-          <p className="text-ink-soft text-sm mb-6">{t.lang.modalSubtitle}</p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6 max-h-[45vh] overflow-y-auto custom-scrollbar pr-1">
-            {LANGUAGES.map((l) => (
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[45vh] overflow-y-auto custom-scrollbar">
+          {LANGUAGES.map((l) => {
+            const on = l.code === lang;
+            return (
               <button
                 key={l.code}
                 onClick={() => changeLang(l.code)}
-                aria-pressed={l.code === lang}
-                className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border text-left transition-all ${
-                  l.code === lang
-                    ? 'bg-purple-600/25 border-purple-500 text-ink shadow-[0_0_20px_-5px_rgba(168,85,247,0.6)]'
-                    : 'bg-veil/5 border-veil/10 text-ink-soft hover:border-veil/30 hover:bg-veil/10'
+                aria-pressed={on}
+                className={`press relative flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border text-left ${
+                  on ? 'border-accent-ink/60 bg-accent/[0.08] text-ink' : 'border-veil/10 text-ink-soft hover:bg-veil/[0.04]'
                 }`}
               >
                 <Flag code={l.code} className="w-7 h-5" />
                 <span className="min-w-0 flex-grow">
-                  <span className="block font-bold text-sm truncate">{l.native}</span>
+                  <span className="block font-semibold text-sm truncate">{l.native}</span>
                   {/* La etiqueta va en el idioma que propuso el navegador, no en
                       el seleccionado: antes saltaba a cualquier opción pulsada. */}
                   {l.code === DETECTED_LANG && (
-                    <span className="block text-[9px] font-bold uppercase tracking-wider text-purple-400 leading-tight">
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.06em] text-accent-ink leading-tight">
                       {t.lang.detected}
                     </span>
                   )}
                 </span>
-                {l.code === lang && <FaCheck className="text-purple-400 text-xs shrink-0" />}
+                {on && <LuCheck className="text-accent-ink text-sm flex-shrink-0" aria-hidden="true" />}
               </button>
-            ))}
-          </div>
-
-          <NeonButton onClick={onClose} icon={<FaCheck />} className="w-full justify-center">
-            {t.lang.confirm}
-          </NeonButton>
+            );
+          })}
         </div>
-      </motion.div>
-    </motion.div>
+
+        <NeonButton onClick={onClose} className="mt-6 w-full">
+          {t.lang.confirm}
+        </NeonButton>
+      </div>
+    </ExitLayer>
   );
 };
 
-// --- MENÚ MÓVIL (FULLSCREEN, FUERA DEL NAV) ---
+// --- MENÚ MÓVIL (PANTALLA COMPLETA, FUERA DEL NAV) ---
 const MobileMenu = ({ open, onClose, onNavigate }) => {
   const { t } = useI18n();
 
-  // Bloquea scroll del body mientras el menú está abierto
+  // Bloquea scroll del body mientras el menú está abierto.
   useEffect(() => {
     if (open) {
       const prev = document.body.style.overflow;
@@ -1782,79 +1491,73 @@ const MobileMenu = ({ open, onClose, onNavigate }) => {
     }
   }, [open]);
 
+  // Escape cierra, igual que en el resto de capas.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[100000] md:hidden flex flex-col bg-page/95 backdrop-blur-2xl overflow-hidden"
+        <ExitLayer
+          role="dialog"
+          aria-modal="true"
+          aria-label="NeyraDev"
+          className="anim-fade fixed inset-0 z-[100000] lg:hidden flex flex-col bg-page"
         >
-          {/* Blobs de fondo */}
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-purple-600/25 rounded-full blur-[120px] pointer-events-none"></div>
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-600/20 rounded-full blur-[120px] pointer-events-none"></div>
-
-          {/* Cabecera */}
-          <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-veil/10">
-            <div className="flex items-center gap-2 font-bold text-lg">
-              <div className="w-9 h-9 rounded-xl overflow-hidden border-2 border-purple-500/50">
-                <img src="/mi-foto.webp" alt="César Neyra" width="36" height="36" decoding="async" className="w-full h-full object-cover" />
-              </div>
-              <span>NeyraDev</span>
+          <div className="flex items-center justify-between h-16 px-5 border-b border-veil/[0.08]">
+            <div className="flex items-center gap-2.5 font-semibold text-base">
+              <img src="/mi-foto.webp" alt="" width="28" height="28" decoding="async" className="w-7 h-7 rounded-full object-cover" />
+              NeyraDev
             </div>
-            <button aria-label={t.nav.closeMenu} onClick={onClose} className="w-11 h-11 flex items-center justify-center rounded-full bg-veil/5 border border-veil/10 text-ink/70 hover:text-ink hover:bg-veil/10 transition-colors">
-              <FaTimes className="text-xl" />
+            <button
+              aria-label={t.nav.closeMenu}
+              onClick={onClose}
+              className="press w-10 h-10 flex items-center justify-center rounded-full border border-veil/10 bg-veil/[0.04] text-ink"
+            >
+              <LuX className="text-lg" aria-hidden="true" />
             </button>
           </div>
 
-          {/* Items */}
-          <nav className="relative z-10 flex-grow flex flex-col justify-center px-6 gap-1">
+          <nav className="flex-grow flex flex-col justify-center px-5 overflow-y-auto">
             {NAV_SECTIONS.map(({ id, i }, index) => (
-              <motion.button
+              <button
                 key={id}
                 onClick={() => onNavigate(id)}
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.08 + index * 0.06 }}
-                className="group flex items-center justify-between py-4 border-b border-veil/5 text-left"
+                style={{ animationDelay: `${60 + index * 40}ms` }}
+                className="anim-rise group flex items-center justify-between py-4 border-b border-veil/[0.06] text-left"
               >
                 <span className="flex items-baseline gap-4">
-                  <span className="font-mono text-xs text-purple-500/70 w-6">0{index + 1}</span>
-                  <span className="text-3xl font-black text-ink group-hover:text-purple-400 group-active:text-purple-400 transition-colors">{t.nav.links[i]}</span>
+                  <span className="font-mono text-xs text-ink-faint w-6 tabular-nums">0{index + 1}</span>
+                  <span className="text-[28px] font-semibold tracking-[-0.03em] text-ink group-active:text-accent-ink transition-colors">{t.nav.links[i]}</span>
                 </span>
-                <FaChevronRight className="text-ink/20 group-hover:text-purple-400 group-hover:translate-x-1 transition-all" />
-              </motion.button>
+                <LuChevronRight className="text-ink-faint text-xl" aria-hidden="true" />
+              </button>
             ))}
           </nav>
 
-          {/* Footer: CTA + redes */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="relative z-10 px-6 pb-10 pt-4 space-y-6"
-          >
-            <div className="flex justify-center items-center gap-3">
-              <ThemeToggle />
-              <LanguageSwitcher />
+          <div className="px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5">
+            <div className="flex justify-center">
+              <LanguageSwitcher up />
             </div>
             <a
               href={SOCIAL_LINKS.whatsapp}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-4 rounded-full bg-green-600 hover:bg-green-500 text-white font-bold shadow-[0_0_25px_rgba(34,197,94,0.4)] transition-colors"
+              className={`${BTN_BASE} ${BTN_PRIMARY} w-full`}
             >
-              <FaWhatsapp className="text-xl" /> {t.nav.whatsappCta}
+              <FaWhatsapp className="text-lg" aria-hidden="true" /> {t.nav.whatsappCta}
             </a>
-            <div className="flex justify-center gap-8">
-              <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" className="text-3xl text-ink-soft hover:text-ink transition-colors"><FaGithub /></a>
-              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" className="text-3xl text-ink-soft hover:text-blue-500 transition-colors"><FaLinkedin /></a>
-              <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" className="text-3xl text-ink-soft hover:text-pink-500 transition-colors"><FaInstagram /></a>
+            <div className="flex justify-center gap-2">
+              <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="w-11 h-11 flex items-center justify-center rounded-full text-2xl text-ink-soft hover:text-ink"><FaGithub /></a>
+              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="w-11 h-11 flex items-center justify-center rounded-full text-2xl text-ink-soft hover:text-ink"><FaLinkedin /></a>
+              <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="w-11 h-11 flex items-center justify-center rounded-full text-2xl text-ink-soft hover:text-ink"><FaInstagram /></a>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </ExitLayer>
       )}
     </AnimatePresence>
   );
@@ -1863,34 +1566,29 @@ const MobileMenu = ({ open, onClose, onNavigate }) => {
 // --- APP PRINCIPAL ---
 function App() {
   const { t, lang } = useI18n();
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cvTheme, setCvTheme] = useState(null);
   const [showSplash, setShowSplash] = useState(SHOULD_SHOW_SPLASH);
   // Solo en la primera visita: si ya hay idioma guardado, no se pregunta.
   const [showLangModal, setShowLangModal] = useState(!HAS_CHOSEN_LANG);
   const closeSplash = useCallback(() => setShowSplash(false), []);
-  const openCVModal = () => setCvTheme(CV_THEMES[Math.floor(Math.random() * CV_THEMES.length)]);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
 
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeFilter, setActiveFilter] = useState("todos");
+
+  // "Escalabilidad, Seguridad y Experiencia de Usuario": la conjunción
+  // cambia por idioma (y, i, eta, and, et, e, und...).
+  const specialties = useMemo(() => {
+    try {
+      return new Intl.ListFormat(lang, { type: "conjunction" }).format(t.hero.specialties);
+    } catch {
+      return t.hero.specialties.join(", ");
+    }
+  }, [lang, t]);
 
   const blockScroll = showSplash || showLangModal;
   useEffect(() => {
     document.body.style.overflow = blockScroll ? 'hidden' : 'auto';
   }, [blockScroll]);
-
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      mouseX.set(e.clientX - 250);
-      mouseY.set(e.clientY - 250);
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [mouseX, mouseY]);
 
   const scrollToSection = (id) => {
     setMenuOpen(false);
@@ -1898,20 +1596,18 @@ function App() {
     if (element) element.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const isRuag = (p) => p.ruag || p.title.toLowerCase().startsWith("ruag");
-  const filteredProjects = (activeFilter === "todos"
+  // El orden es el de PROJECTS_META (lo de Ruag va primero allí). Antes se
+  // ordenaba según si el título empezaba por "Ruag": al renombrar un proyecto
+  // cambiaba de sitio sin que nadie lo pidiera.
+  const filteredProjects = activeFilter === "todos"
     ? PROJECTS_META
-    : PROJECTS_META.filter(p => p.category === activeFilter)
-  )
-    // Todo lo de Ruag primero (orden estable dentro de cada grupo)
-    .slice()
-    .sort((a, b) => (isRuag(b) ? 1 : 0) - (isRuag(a) ? 1 : 0));
+    : PROJECTS_META.filter(p => p.category === activeFilter);
 
   // Une la ficha del proyecto (iconos, imágenes) con sus textos del idioma activo.
   const withCopy = (project) => ({ ...project, copy: t.projects.items[project.key] });
 
   return (
-    <div className="relative min-h-screen bg-page text-ink font-sans selection:bg-purple-500 selection:text-ink overflow-x-hidden">
+    <div className="relative min-h-screen bg-page text-ink font-sans selection:bg-accent selection:text-white overflow-x-hidden">
       
       {/* Pantalla de entrada. Sin AnimatePresence a propósito: se desmonta por
           temporizador, no al terminar una animación de salida. Si esa animación
@@ -1923,413 +1619,285 @@ function App() {
         {!showSplash && showLangModal && <LanguageModal onClose={() => setShowLangModal(false)} />}
       </AnimatePresence>
 
-      <CustomCursor />
-      <ScrollToTopButton />
       <SmartAssistant />
-      
+      {import.meta.env.DEV && <DevDataToggle />}
+
       <AnimatePresence>
         {selectedProject && <ProjectModal project={withCopy(selectedProject)} onClose={() => setSelectedProject(null)} />}
-        {cvTheme && <CVInstallerModal theme={cvTheme} onClose={() => setCvTheme(null)} />}
       </AnimatePresence>
 
-      <motion.div style={{ scaleX }} className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 origin-left z-[100] shadow-[0_0_20px_rgba(168,85,247,0.8)]" />
-      
-      <div className="fixed inset-0 z-0 bg-noise opacity-20 brightness-100 contrast-150"></div>
-      <motion.div style={{ x: mouseX, y: mouseY }} className="pointer-glow fixed top-0 left-0 w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[120px] z-[-1] pointer-events-none"/>
-      <BackgroundParticles />
+      {/* --- NAVBAR ---
+          Material translúcido: el contenido pasa por debajo y se intuye, en
+          vez de una franja opaca que recorta la página. */}
+      <header className="fixed top-0 inset-x-0 z-50 bg-page/75 backdrop-blur-xl backdrop-saturate-150 border-b border-veil/[0.08]">
+        <div className="max-w-6xl mx-auto h-16 px-5 md:px-8 flex items-center justify-between gap-4">
+          <button
+            onClick={() => scrollToSection('hero')}
+            className="flex items-center gap-2.5 font-semibold text-base tracking-[-0.01em] text-ink flex-shrink-0"
+          >
+            <img src="/mi-foto.webp" alt="" width="28" height="28" decoding="async" className="w-7 h-7 rounded-full object-cover" />
+            NeyraDev
+          </button>
 
-      {/* --- NAVBAR --- */}
-      <nav className="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center backdrop-blur-md bg-page/80 border-b border-veil/5">
-        <motion.div 
-          initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
-          className="text-xl md:text-2xl font-bold flex items-center gap-2 cursor-pointer z-50 group"
-          onClick={() => scrollToSection('hero')}
-        >
-          <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg group-hover:rotate-12 transition-transform border-2 border-purple-500/50">
-             <img src="/mi-foto.webp" alt="César Neyra" width="40" height="40" decoding="async" className="w-full h-full object-cover"/>
-          </div>
-          <span className="tracking-tight group-hover:text-purple-400 transition-colors">NeyraDev</span>
-        </motion.div>
+          {/* Desde 1024 px: en alemán o euskera los enlaces no caben junto a
+              los controles en una tablet. Por debajo, menú. */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {NAV_SECTIONS.filter(({ id }) => id !== 'contacto').map(({ id, i }) => (
+              <button
+                key={id}
+                onClick={() => scrollToSection(id)}
+                className="px-3 py-2 rounded-full text-sm font-medium text-ink-soft hover:text-ink hover:bg-veil/5 transition-colors"
+              >
+                {t.nav.links[i]}
+              </button>
+            ))}
+          </nav>
 
-        <div className="hidden md:flex gap-8 text-sm font-medium text-ink-soft">
-          {NAV_SECTIONS.map(({ id, i }) => (
-            <button key={id} onClick={() => scrollToSection(id)} className="hover:text-purple-400 transition-colors relative group">
-              {t.nav.links[i]}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-500 transition-all group-hover:w-full"></span>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageSwitcher className="hidden lg:block" />
+            <button
+              onClick={() => scrollToSection('contacto')}
+              className={`${BTN_BASE} ${BTN_PRIMARY} !h-9 !px-4 !text-sm hidden lg:inline-flex`}
+            >
+              {t.nav.links[5]}
             </button>
-          ))}
+            <button
+              aria-label={t.nav.openMenu}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+              className="press lg:hidden w-10 h-10 flex items-center justify-center rounded-full border border-veil/10 bg-veil/[0.04] text-ink"
+            >
+              <LuMenu className="text-lg" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-
-        <div className="hidden md:flex items-center gap-4">
-          {[
-              { icon: FaGithub, link: SOCIAL_LINKS.github },
-              { icon: FaLinkedin, link: SOCIAL_LINKS.linkedin },
-              { icon: FaInstagram, link: SOCIAL_LINKS.instagram }
-          ].map((item, i) => (
-              <a key={i} href={item.link} target="_blank" rel="noreferrer" className="hover:text-purple-400 hover:-translate-y-1 transition-all text-xl"><item.icon/></a>
-          ))}
-          
-          <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-veil/5 hover:bg-green-600/20 hover:text-green-400 border border-veil/10 px-4 py-2 rounded-full text-sm font-bold transition-all ml-2 group">
-             <FaWhatsapp className="text-lg group-hover:scale-110 transition-transform"/> 
-             <span className="hidden lg:inline">{t.nav.chat}</span>
-          </a>
-        </div>
-
-        <ThemeToggle className="hidden md:flex ml-2" />
-        <LanguageSwitcher className="hidden md:block" />
-
-        <ThemeToggle className="md:hidden" />
-
-        <button aria-label={t.nav.openMenu} className="md:hidden z-[99999] p-2 relative cursor-pointer text-ink" onClick={() => setMenuOpen(true)}>
-            <FaBars className="text-2xl relative z-[99999]"/>
-        </button>
-      </nav>
+      </header>
 
       {/* --- MENÚ MÓVIL (fuera del nav: fixed relativo al viewport) --- */}
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onNavigate={scrollToSection} />
 
-      {/* --- HERO SECTION --- */}
-      <section id="hero" className="min-h-screen flex flex-col justify-center items-center text-center px-4 relative pt-20 overflow-hidden">
-        
-        <div className="absolute top-1/4 -right-20 w-72 h-72 bg-purple-600/30 rounded-full blur-[100px] animate-pulse"></div>
-        <div className="absolute bottom-1/4 -left-20 w-72 h-72 bg-pink-600/30 rounded-full blur-[100px] animate-pulse delay-1000"></div>
-
-        <motion.div 
-            // Antes arrancaba en scale 0 con giro de 180°: si la animación no
-            // llegaba a ejecutarse, la foto quedaba invisible. Es lo primero
-            // que se ve de la página, así que ahora el estado inicial ya es
-            // legible y la animación solo la remata.
-            initial={{ scale: 0.92 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", duration: 1.1, bounce: 0.35 }}
-            className="mb-8 relative"
-        >
-           <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 blur-2xl opacity-50 rounded-full"></div>
-           <div className="relative z-10 p-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full">
-               <img
-                src="/mi-foto.webp"
-                alt="César Neyra"
-                width="160"
-                height="160"
-                fetchPriority="high"
-                className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-page shadow-2xl object-cover"
-               />
-           </div>
-           <motion.div 
-             animate={{ y: [0, -10, 0] }}
-             transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-             className="absolute -bottom-2 -right-2 bg-green-500 text-[#030014] text-xs font-bold px-3 py-1 rounded-full border-4 border-page z-20"
-           >
-             {t.hero.badge}
-           </motion.div>
-        </motion.div>
-
-        <h2 className="text-lg md:text-2xl text-ink-soft font-medium mb-6 flex justify-center items-center gap-2 bg-veil/5 px-6 py-2 rounded-full border border-veil/5 backdrop-blur-sm">
-          <span>{t.hero.greeting}</span>
-          <TypewriterText key={lang} texts={t.hero.roles} />
-        </h2>
-
-        <h1 className="text-5xl md:text-8xl font-black mb-8 leading-tight tracking-tight relative z-10">
-          {t.hero.titleLine} <br/>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-fuchsia-400 to-indigo-500 drop-shadow-[0_0_15px_rgba(168,85,247,0.3)]">
-            {t.hero.titleAccent}
-          </span>
-        </h1>
-
-        <p className="max-w-2xl text-ink-soft text-base md:text-xl mb-10 leading-relaxed px-4">
-          {t.hero.desc} <br className="hidden md:block"/>
-          {t.hero.specialtiesIntro}{" "}
-          <span className="text-purple-400 font-bold">{t.hero.specialties[0]}</span>,{" "}
-          <span className="text-cyan-400 font-bold">{t.hero.specialties[1]}</span>,{" "}
-          <span className="text-pink-400 font-bold">{t.hero.specialties[2]}</span>.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-5 w-full sm:w-auto px-6 z-10">
-          <NeonButton onClick={openCVModal} icon={<FaDownload/>}>{t.hero.ctaCV}</NeonButton>
-          <NeonButton onClick={() => scrollToSection('proyectos')} primary={false} icon={<FaExternalLinkAlt/>}>{t.hero.ctaPortfolio}</NeonButton>
-        </div>
-        
-        <div className="mt-16 grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-16 border-t border-veil/10 pt-8">
-            <div className="text-center">
-                <div className="text-3xl font-black text-ink flex justify-center"><Counter from={0} to={3}/>+</div>
-                <div className="text-xs text-ink-faint uppercase tracking-widest">{t.hero.stats.years}</div>
+      <main>
+      {/* --- HERO --- */}
+      <section id="hero" className="max-w-6xl mx-auto px-5 md:px-8 pt-28 md:pt-36 pb-14 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div className="lg:col-span-7 flex flex-col items-start min-w-0">
+          <div className="flex items-center gap-3.5">
+            {/* En móvil la foto va pequeña junto al nombre; en escritorio, grande a la derecha. */}
+            <img
+              src="/mi-foto.webp"
+              alt=""
+              width="64"
+              height="64"
+              fetchPriority="high"
+              className="lg:hidden w-16 h-16 rounded-full object-cover border border-veil/10 flex-shrink-0"
+            />
+            <div className="flex flex-col items-start gap-1.5 min-w-0">
+              <span className="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-veil/10 bg-surface font-mono text-[11px] tracking-[0.08em] uppercase text-ink-soft">
+                <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_0_3px_rgba(34,197,94,0.18)]" aria-hidden="true"></span>
+                {t.hero.badge}
+              </span>
+              <span className="font-mono text-xs text-ink-soft">César Neyra · {t.hero.roles[0]}</span>
             </div>
-            <div className="text-center">
-                <div className="text-3xl font-black text-ink flex justify-center"><Counter from={0} to={15}/>+</div>
-                <div className="text-xs text-ink-faint uppercase tracking-widest">{t.hero.stats.projects}</div>
-            </div>
-            <div className="text-center hidden md:block">
-                <div className="text-3xl font-black text-ink flex justify-center">100%</div>
-                <div className="text-xs text-ink-faint uppercase tracking-widest">{t.hero.stats.clients}</div>
-            </div>
-        </div>
-      </section>
-
-      {/* --- TECH STACK (Infinito) --- */}
-      <section className="py-10 bg-gradient-to-r from-page via-purple-500/5 to-page border-y border-purple-500/20 overflow-hidden relative">
-         <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-page to-transparent z-10"></div>
-         <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-page to-transparent z-10"></div>
-         
-         <motion.div 
-           animate={{ x: [0, -1000] }}
-           transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-           className="flex gap-16 w-max text-ink-soft opacity-70 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-500 px-4"
-         >
-            {[...Array(2)].map((_, i) => (
-                <React.Fragment key={i}>
-                    <FaReact className="text-5xl hover:text-cyan-400 hover:scale-110 transition-transform" title="React"/>
-                    <SiNextdotjs className="text-5xl hover:text-ink hover:scale-110 transition-transform" title="Next.js"/>
-                    <SiTypescript className="text-5xl hover:text-blue-500 hover:scale-110 transition-transform" title="TypeScript"/>
-                    <SiSupabase className="text-5xl hover:text-green-400 hover:scale-110 transition-transform" title="Supabase"/>
-                    <FaNodeJs className="text-5xl hover:text-green-500 hover:scale-110 transition-transform" title="Node.js"/>
-                    <SiKotlin className="text-5xl hover:text-purple-500 hover:scale-110 transition-transform" title="Kotlin"/>
-                    <FaAndroid className="text-5xl hover:text-green-400 hover:scale-110 transition-transform" title="Android"/>
-                    <SiPostgresql className="text-5xl hover:text-blue-400 hover:scale-110 transition-transform" title="PostgreSQL"/>
-                    <SiFirebase className="text-5xl hover:text-yellow-400 hover:scale-110 transition-transform" title="Firebase"/>
-                    <SiFigma className="text-5xl hover:text-pink-400 hover:scale-110 transition-transform" title="Figma"/>
-                    <SiTailwindcss className="text-5xl hover:text-cyan-500 hover:scale-110 transition-transform" title="Tailwind"/>
-                </React.Fragment>
-            ))}
-         </motion.div>
-      </section>
-
-      {/* --- SERVICIOS CON GLOSARIO --- */}
-      <section id="servicios" className="py-24 px-6 relative">
-        <div className="max-w-7xl mx-auto">
-           <div className="mb-16 text-center">
-              <span className="text-purple-400 font-bold tracking-widest uppercase mb-2 text-sm bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">{t.services.label}</span>
-              <h4 className="text-4xl md:text-5xl font-bold mt-4">{t.services.heading}</h4>
-           </div>
-
-           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {SERVICES_META.map((service) => {
-                const copy = t.services.items[service.key];
-                return (
-                <Card key={service.key} color={service.color}>
-                  <div className={`w-14 h-14 bg-${service.color}-500/20 text-${service.color}-400 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-lg shadow-${service.color}-500/10`}>
-                    {service.icon}
-                  </div>
-                  <h5 className="text-2xl font-bold mb-3">{copy.title}</h5>
-                  
-                  {/* Descripción Dual */}
-                  <div className="space-y-4 mb-6">
-                      <p className="text-ink text-base leading-relaxed">{copy.descSimple}</p>
-                      <p className="text-ink-soft text-xs font-mono border-l-2 border-veil/20 pl-3 italic">
-                         <span className="font-bold text-ink-soft not-italic">{t.services.techSpec}</span> {copy.descTech}
-                      </p>
-                  </div>
-                  
-                  {/* Business Value Highlight */}
-                  <div className="bg-veil/5 border-l-2 border-purple-500 p-3 mb-6 rounded-r-lg">
-                    <p className="text-xs text-purple-200 font-medium italic">"{copy.businessValue}"</p>
-                  </div>
-
-                  <div className="mt-auto pt-4 border-t border-veil/5 flex gap-2 flex-wrap">
-                      {service.tags.map((tag, i) => (
-                        <span key={i} className="text-xs bg-veil/5 px-2 py-1 rounded">{tag}</span>
-                      ))}
-                  </div>
-                </Card>
-                );
-              })}
-           </div>
-        </div>
-      </section>
-
-      {/* --- PROYECTOS (GALERÍA AVANZADA) --- */}
-      <section id="proyectos" className="py-24 px-6 bg-page-alt">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6 border-b border-veil/10 pb-8">
-             <div>
-                <span className="text-purple-400 font-bold tracking-widest uppercase mb-2 text-sm">{t.projects.label}</span>
-                <h4 className="text-3xl md:text-5xl font-bold mt-2">{t.projects.heading}</h4>
-                <p className="text-ink-soft mt-2 text-sm">{t.projects.sub}</p>
-             </div>
-             
-             {/* Filtros */}
-             <div className="flex flex-wrap gap-2">
-                {FILTERS.map(filter => (
-                    <button
-                        key={filter}
-                        onClick={() => setActiveFilter(filter)}
-                        aria-pressed={activeFilter === filter}
-                        className={`px-4 py-2 rounded-full text-sm font-bold transition-all border ${
-                            activeFilter === filter
-                            ? 'bg-purple-600 border-purple-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]'
-                            : 'bg-veil/5 border-veil/15 text-ink-soft hover:text-ink hover:bg-veil/10 hover:border-veil/40'
-                        }`}
-                    >
-                        {t.projects.filters[filter]}
-                    </button>
-                ))}
-             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Sin AnimatePresence: con `mode="popLayout"` las tarjetas arrancaban en
-                opacity 0 y, si la animación de entrada no llegaba a correr, el grid se
-                quedaba en blanco al filtrar. La rejilla se remonta con la clave del
-                filtro y las tarjetas entran escalonadas; el estado final es visible
-                aunque la animación no se ejecute. */}
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={`${activeFilter}-${project.key}`}
-                // Solo se anima el desplazamiento, nunca la opacidad: si la
-                // animación no llega a ejecutarse, la tarjeta se ve igual.
-                initial={{ y: 18 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3) }}
+          <h1 className="mt-7 text-[clamp(2.75rem,8vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">
+            {t.hero.titleLine}
+            <br />
+            <span className="text-accent-ink">{t.hero.titleAccent}</span>
+          </h1>
+
+          <p className="mt-6 max-w-[34rem] text-[17px] md:text-[19px] leading-relaxed text-ink-soft">
+            {t.hero.desc} {t.hero.specialtiesIntro} {specialties}.
+          </p>
+
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            <CvButton className="w-full sm:w-auto" />
+            <button onClick={() => scrollToSection('proyectos')} className={`${BTN_BASE} ${BTN_GHOST} w-full sm:w-auto`}>
+              {t.hero.ctaPortfolio}
+              <LuArrowRight className="text-lg" aria-hidden="true" />
+            </button>
+          </div>
+
+          <dl className="mt-12 grid grid-cols-2 sm:flex gap-3 sm:gap-10 w-full sm:w-auto">
+            {[["3+", t.hero.stats.years], ["15+", t.hero.stats.projects]].map(([value, label]) => (
+              <div
+                key={label}
+                className="flex flex-col-reverse gap-0.5 p-4 sm:p-0 rounded-2xl border sm:border-0 border-veil/[0.08] bg-veil/[0.02] sm:bg-transparent"
               >
-                  <Card className="!p-0 !overflow-hidden h-full" onClick={() => setSelectedProject(project)}>
-                     <div 
-                       className={`h-56 bg-gradient-to-br ${project.gradient} flex items-center justify-center relative overflow-hidden rounded-t-2xl -mx-6 -mt-6 mb-6 group-hover:h-60 transition-all duration-500`}
-                     >
-                        {project.gallery.length > 0 && (
-                          // <img> en vez de background-image: así el navegador
-                          // puede aplazar la descarga con loading="lazy". Con
-                          // CSS no hay forma de decírselo.
-                          <img
-                            src={project.gallery[0]}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            width="640"
-                            height="360"
-                            className="absolute inset-0 w-full h-full object-cover opacity-40 hover:scale-110 transition-transform duration-700"
-                          />
-                        )}
-                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/50 transition-colors z-0"></div> 
-                        
-                        {/* Overlay con icono de búsqueda */}
-                        <div className="absolute inset-0 flex flex-col gap-2 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                            <span className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-full text-white font-bold flex items-center gap-2 text-sm"><FaSearch/> {t.projects.viewDetails}</span>
-                            <span className="text-[10px] text-gray-200 bg-black/50 px-2 py-1 rounded">{t.projects.clickHint}</span>
-                        </div>
-
-                        <div className="group-hover:opacity-0 transition-opacity duration-300">
-                          {project.icon}
-                        </div>
-                     </div>
-                     <div className="flex flex-col h-full relative z-10">
-                         {project.badge && (
-                           <div className="self-start mb-2 bg-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-1 animate-pulse">
-                             <FaBolt /> {t.projects.badges[project.badge]}
-                           </div>
-                         )}
-                         <h4 className="text-2xl font-bold text-ink mb-1 group-hover:text-purple-400 transition-colors">{project.title}</h4>
-                         <p className="text-purple-400 text-xs font-bold uppercase mb-4">{t.projects.items[project.key].subtitle}</p>
-                         
-                         {/* Resumen corto */}
-                         <p className="text-ink-soft text-sm mb-6 flex-grow line-clamp-3">{t.projects.items[project.key].solution}</p>
-                         
-                         <div className="flex gap-2 text-[10px] font-mono text-ink-soft flex-wrap">
-                            {project.stack.slice(0,3).map((tag, i) => (
-                              <span key={i} className="px-2 py-1 bg-veil/10 rounded border border-veil/20">{tag}</span>
-                            ))}
-                            {project.stack.length > 3 && <span className="px-2 py-1 bg-veil/10 rounded border border-veil/20">+{project.stack.length - 3}</span>}
-                         </div>
-                     </div>
-                  </Card>
-              </motion.div>
+                <dt className="text-[13px] text-ink-faint">{label}</dt>
+                <dd className="text-[28px] md:text-[32px] font-semibold tracking-[-0.03em] tabular-nums">{value}</dd>
+              </div>
             ))}
+          </dl>
+        </div>
+
+        <div className="hidden lg:block lg:col-span-5 relative">
+          <div className="aspect-square rounded-[28px] overflow-hidden border border-veil/[0.08] bg-page-alt shadow-[0_1px_2px_rgba(14,13,20,0.06),0_24px_48px_-24px_rgba(46,16,101,0.3)]">
+            <img src="/mi-foto.webp" alt="César Neyra" width="512" height="512" fetchPriority="high" className="w-full h-full object-cover" />
           </div>
-          
-           <div className="mt-12 flex justify-center md:hidden">
-                 <NeonButton href={SOCIAL_LINKS.github} primary={false} icon={<FaGithub/>}>{t.projects.viewGithub}</NeonButton>
-           </div>
+          <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface/80 backdrop-blur-xl backdrop-saturate-150 border border-veil/[0.06]">
+            <div className="min-w-0">
+              <div className="text-[15px] font-semibold tracking-[-0.01em] truncate">César Neyra</div>
+              <div className="text-[13px] text-ink-soft truncate">Full Stack · Web &amp; Android</div>
+            </div>
+            <button
+              onClick={() => scrollToSection('contacto')}
+              className="flex-shrink-0 inline-flex items-center gap-1 text-[13px] font-semibold text-accent-ink hover:underline underline-offset-4"
+            >
+              {t.nav.links[5]}
+              <LuArrowRight aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* --- TESTIMONIOS (apagados: ver SHOW_TESTIMONIALS) --- */}
+      {/* --- STACK ---
+          Antes era una cinta infinita de logos grises: movimiento constante
+          y sin nombres. Ahora está quieta y se lee. */}
+      <section aria-label={t.projects.modal.stack} className="max-w-6xl mx-auto px-5 md:px-8 pb-20 md:pb-28">
+        <div className="border-t border-veil/[0.08] pt-7 flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+          <span className="font-mono text-xs tracking-[0.08em] uppercase text-ink-faint flex-shrink-0">{t.projects.modal.stack}</span>
+          <ul className="flex flex-wrap gap-2">
+            {TECH_STACK.map(({ name, icon }) => (
+              <li key={name} className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-veil/10 bg-surface text-sm font-medium text-ink-soft">
+                <span className="text-base flex-shrink-0" aria-hidden="true">{icon}</span>
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+{/* --- SERVICIOS --- */}
+      <section id="servicios" className="max-w-6xl mx-auto px-5 md:px-8 pb-20 md:pb-28">
+        <SectionHeading label={t.services.label} title={t.services.heading} />
+
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {SERVICES_META.map((service) => {
+            const copy = t.services.items[service.key];
+            return (
+              <article key={service.key} className="flex flex-col p-6 md:p-7 rounded-3xl bg-surface border border-veil/[0.08]">
+                <div className="w-11 h-11 rounded-2xl bg-accent/[0.1] text-accent-ink flex items-center justify-center text-xl" aria-hidden="true">
+                  {service.icon}
+                </div>
+                <h3 className="mt-6 text-xl font-semibold tracking-[-0.02em]">{copy.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink">{copy.descSimple}</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-faint">{t.services.techSpec}</span>{" "}
+                  {copy.descTech}
+                </p>
+                <p className="mt-5 flex items-start gap-2 text-sm font-medium text-ink">
+                  <LuCheck className="text-base text-accent-ink flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  {copy.businessValue}
+                </p>
+                <div className="mt-auto pt-6 flex flex-wrap gap-1.5">
+                  {service.tags.map((tag) => <TechTag key={tag}>{tag}</TechTag>)}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+{/* --- PROYECTOS --- */}
+      <section id="proyectos" className="bg-page-alt border-y border-veil/[0.06]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <SectionHeading label={t.projects.label} title={t.projects.heading} sub={t.projects.sub} />
+            <ProjectFilters active={activeFilter} onChange={setActiveFilter} />
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+            {/* La clave incluye el filtro: al cambiarlo las tarjetas se
+                remontan y vuelven a entrar. La entrada es CSS y acaba visible
+                aunque el hilo principal esté ocupado. */}
+            {filteredProjects.map((project, index) => (
+              <ProjectCard
+                key={`${activeFilter}-${project.key}`}
+                project={project}
+                index={index}
+                onOpen={() => setSelectedProject(project)}
+              />
+            ))}
+          </div>
+
+          <div className="mt-12 flex justify-center">
+            <NeonButton href={SOCIAL_LINKS.github} primary={false} icon={<FaGithub />}>{t.projects.viewGithub}</NeonButton>
+          </div>
+        </div>
+      </section>
+
+{/* --- TESTIMONIOS (apagados: ver SHOW_TESTIMONIALS) --- */}
       {SHOW_TESTIMONIALS && <TestimonialsSection />}
 
       {/* --- NUEVA SECCIÓN: PLANES DE INVERSIÓN (PRICING DINÁMICO) --- */}
       <PricingSection />
 
       {/* --- TRAYECTORIA --- */}
-      <section id="trayectoria" className="py-24 px-6 relative bg-page-alt">
-          <div className="max-w-4xl mx-auto">
-             <div className="text-center mb-16">
-                 <h4 className="text-3xl md:text-4xl font-bold">{t.timeline.heading}</h4>
-                 <p className="text-ink-soft mt-2">{t.timeline.sub}</p>
-             </div>
+      <section id="trayectoria" className="bg-page-alt border-y border-veil/[0.06]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
+          <SectionHeading className="lg:col-span-4" title={t.timeline.heading} sub={t.timeline.sub} />
 
-             <div className="space-y-12 relative border-l-2 border-purple-500/20 ml-4 md:ml-10 pl-8 md:pl-12">
-                 {TIMELINE_META.map((entry, i) => {
-                   const copy = t.timeline.items[entry.key];
-                   return (
-                     <motion.div
-                       key={entry.key}
-                       initial={{opacity:0, x:-20}}
-                       whileInView={{opacity:1, x:0}}
-                       viewport={{once:true}}
-                       transition={{delay: i * 0.2}}
-                       className="relative"
-                     >
-                       <div className={`absolute -left-[43px] md:-left-[59px] top-0 w-6 h-6 rounded-full border-4 border-page ${
-                         entry.active ? 'bg-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)]' : 'bg-ink-faint'
-                       }`}></div>
-                       <span className={`font-bold font-mono text-sm ${entry.active ? 'text-purple-400' : 'text-ink-faint'}`}>{copy.period}</span>
-                       <h5 className="text-xl font-bold text-ink mt-1">{copy.role}</h5>
-                       <p className="text-ink-soft text-sm mt-2">{copy.desc}</p>
-                     </motion.div>
-                   );
-                 })}
-             </div>
+          <ol className="lg:col-span-8 relative border-l border-veil/10 ml-1">
+            {TIMELINE_META.map((entry) => {
+              const copy = t.timeline.items[entry.key];
+              return (
+                <li key={entry.key} className="relative pl-8 pb-10 last:pb-0">
+                  <span
+                    className={`absolute -left-[5px] top-1.5 w-[9px] h-[9px] rounded-full ${
+                      entry.active ? 'bg-accent-ink ring-4 ring-accent/20' : 'bg-ink-faint/60'
+                    }`}
+                    aria-hidden="true"
+                  ></span>
+                  <span className={`font-mono text-xs tracking-[0.06em] uppercase ${entry.active ? 'text-accent-ink' : 'text-ink-faint'}`}>
+                    {copy.period}
+                  </span>
+                  <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-ink">{copy.role}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-soft max-w-2xl">{copy.desc}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* --- CONTACTO --- */}
+      <section id="contacto" className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+        <div className="lg:col-span-6 lg:pt-2">
+          <p className="font-mono text-xs tracking-[0.08em] uppercase text-ink-faint">{t.contact.label}</p>
+          <h2 className="mt-3 text-[clamp(2.25rem,5.5vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance">
+            {t.contact.headingLine}
+            <br />
+            <span className="text-accent-ink">{t.contact.headingAccent}</span>
+          </h2>
+          <p className="mt-5 max-w-[32rem] text-[17px] md:text-lg leading-relaxed text-ink-soft">{t.contact.desc}</p>
+          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <NeonButton href={SOCIAL_LINKS.whatsapp} icon={<FaWhatsapp />}>{t.contact.ctaWhatsapp}</NeonButton>
+            <NeonButton href={SOCIAL_LINKS.linkedin} primary={false} icon={<FaLinkedin />}>{t.contact.ctaLinkedin}</NeonButton>
           </div>
+        </div>
+
+        <div className="lg:col-span-6">
+          <ContactForm />
+        </div>
       </section>
 
-      {/* --- CONTACTO MEJORADO (ULTRA MODERNO) --- */}
-      <section id="contacto" className="py-24 px-6 relative overflow-hidden">
-         {/* Fondo animado de la sección */}
-         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse"></div>
-         <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-cyan-600/10 rounded-full blur-[100px] pointer-events-none animate-pulse delay-1000"></div>
-         
-         <div className="max-w-7xl mx-auto relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                {/* Lado Izquierdo: Info Animada */}
-                <motion.div 
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 100, delay: 0.1 }}
-                  className="text-left space-y-8"
-                >
-                    <div>
-                      <span className="text-purple-400 font-bold tracking-widest uppercase text-sm bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">{t.contact.label}</span>
-                      <h2 className="text-4xl md:text-6xl font-black text-ink leading-tight mt-4">
-                          {t.contact.headingLine} <br/>
-                          <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-cyan-500 drop-shadow-[0_0_10px_rgba(168,85,247,0.3)]">{t.contact.headingAccent}</span>
-                      </h2>
-                    </div>
-                    <p className="text-lg text-ink-soft leading-relaxed backdrop-blur-sm bg-veil/5 p-4 rounded-2xl border border-veil/10">
-                        {t.contact.desc}
-                    </p>
-                    
-                    <div className="flex flex-wrap gap-4 pt-2">
-                        <NeonButton href={SOCIAL_LINKS.whatsapp} icon={<FaWhatsapp/>}>{t.contact.ctaWhatsapp}</NeonButton>
-                        <NeonButton href={SOCIAL_LINKS.linkedin} primary={false} icon={<FaLinkedin/>}>{t.contact.ctaLinkedin}</NeonButton>
-                    </div>
-                </motion.div>
-
-                {/* Lado Derecho: Formulario Ultra Moderno */}
-                <div>
-                    <ContactForm />
-                </div>
-            </div>
-         </div>
-      </section>
+      </main>
 
       {/* --- FOOTER --- */}
-      <footer className="py-8 border-t border-veil/5 bg-page-alt text-center relative z-10 text-ink-faint text-sm">
-          <div className="flex justify-center gap-6 mb-4">
-             <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" className="text-ink-soft hover:text-ink transition-colors hover:scale-125 transform"><FaGithub size={24}/></a>
-             <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" className="text-ink-soft hover:text-blue-500 transition-colors hover:scale-125 transform"><FaLinkedin size={24}/></a>
-             <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" className="text-ink-soft hover:text-pink-500 transition-colors hover:scale-125 transform"><FaInstagram size={24}/></a>
+      {/* pb extra en móvil: el botón del chat no tapa el texto. */}
+      <footer className="border-t border-veil/[0.08]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 pt-6 pb-24 sm:pb-6 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-ink-faint text-center sm:text-left">
+            © {new Date().getFullYear()} NeyraDev. {t.footer.rights}
+          </p>
+          <div className="flex gap-1">
+            <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="w-10 h-10 flex items-center justify-center rounded-full text-xl text-ink-soft hover:text-ink hover:bg-veil/5 transition-colors"><FaGithub /></a>
+            <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="w-10 h-10 flex items-center justify-center rounded-full text-xl text-ink-soft hover:text-ink hover:bg-veil/5 transition-colors"><FaLinkedin /></a>
+            <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="w-10 h-10 flex items-center justify-center rounded-full text-xl text-ink-soft hover:text-ink hover:bg-veil/5 transition-colors"><FaInstagram /></a>
           </div>
-          <p>© {new Date().getFullYear()} <span className="text-purple-500 font-bold">NeyraDev</span>. {t.footer.rights}</p>
+        </div>
       </footer>
-
     </div>
   );
 }

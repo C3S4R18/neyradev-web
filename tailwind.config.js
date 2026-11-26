@@ -6,6 +6,8 @@
 // El safelist anterior generaba ~3000 clases y casi ninguna se usaba.
 
 export default {
+  // `hover:` solo con ratón: en móvil el toque deja el hover pegado.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -23,21 +25,22 @@ export default {
         "ink-soft": "rgb(var(--ink-soft) / <alpha-value>)",
         "ink-faint": "rgb(var(--ink-faint) / <alpha-value>)",
         veil: "rgb(var(--veil) / <alpha-value>)",
+        // Un único acento. `accent` es el relleno de botones; `accent-ink` es
+        // el mismo violeta ajustado para texto (más claro en oscuro).
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        "accent-hover": "rgb(var(--accent-hover) / <alpha-value>)",
+        "accent-ink": "rgb(var(--accent-ink) / <alpha-value>)",
       },
-      animation: {
-        "spin-slow": "spin 6s linear infinite",
-        "float": "float 6s ease-in-out infinite",
-        "gradient-x": "gradient-x 8s ease infinite",
+      fontFamily: {
+        sans: ["Geist", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
-      keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-12px)" },
-        },
-        "gradient-x": {
-          "0%, 100%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-        },
+      // Curvas más marcadas que las de Tailwind: `ease-out` responde al
+      // instante y `ease-in-out` se nota en lo que se mueve por pantalla.
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.23, 1, 0.32, 1)",
+        "in-out": "cubic-bezier(0.77, 0, 0.175, 1)",
+        drawer: "cubic-bezier(0.32, 0.72, 0, 1)",
       },
     },
   },

@@ -25,7 +25,6 @@ export default {
 
   hero: {
     badge: "OPEN TO WORK",
-    greeting: "👋 Hola, sóc",
     roles: ["Enginyer de Programari", "Desenvolupador Full Stack", "Especialista Web i Mòbil"],
     titleLine: "Creo Programari",
     titleAccent: "Intel·ligent",
@@ -33,11 +32,11 @@ export default {
     specialtiesIntro: "Especialitzat en",
     specialties: ["Escalabilitat", "Seguretat", "Experiència d'Usuari"],
     ctaCV: "Descarregar CV",
+    cvDone: "Descarregat",
     ctaPortfolio: "Veure Portafolis",
     stats: {
       years: "Anys d'exp.",
       projects: "Projectes Reeixits",
-      clients: "Clients Satisfets",
     },
   },
 
@@ -403,19 +402,6 @@ export default {
       quote: "Demanar pressupost ara",
       services: "Els meus serveis",
       pricing: "Veure plans i preus",
-    },
-  },
-
-  cv: {
-    progress: "Progrés",
-    integrity: "System Integrity: 100%",
-    done: "DESCÀRREGA COMPLETADA!",
-    themes: {
-      dev: ["npm install experience...", "git commit -m 'Senior Skills'", "Optimitzant builds de React...", "Compilant TypeScript...", "Desplegant a producció..."],
-      kratos: ["Esmolant la Destral Leviatan...", "Invocant la ira espartana...", "Derrotant bugs mitològics...", "Obrint cofre llegendari...", "Ragnarök aturat."],
-      mario: ["Entrant a la canonada...", "Recollint 100 monedes...", "Saltant per sobre dels bugs...", "Rescatant el codi...", "Power-up aconseguit!"],
-      tlou: ["Escanejant l'entorn...", "Fabricant solucions...", "Evitant errors infectats...", "Buscant la llum...", "Sincronitzant xarxa..."],
-      cyber: ["Hackejant el mainframe...", "Saltant tallafocs...", "Pujant codi neuronal...", "Desencriptant dades...", "Connexió establerta."],
     },
   },
 

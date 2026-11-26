@@ -25,7 +25,6 @@ export default {
 
   hero: {
     badge: "OPEN TO WORK",
-    greeting: "👋 Ola, son",
     roles: ["Enxeñeiro de Software", "Desenvolvedor Full Stack", "Especialista Web e Móbil"],
     titleLine: "Creo Software",
     titleAccent: "Intelixente",
@@ -33,11 +32,11 @@ export default {
     specialtiesIntro: "Especializado en",
     specialties: ["Escalabilidade", "Seguridade", "Experiencia de Usuario"],
     ctaCV: "Descargar CV",
+    cvDone: "Descargado",
     ctaPortfolio: "Ver Portafolio",
     stats: {
       years: "Anos exp.",
       projects: "Proxectos Exitosos",
-      clients: "Clientes Satisfeitos",
     },
   },
 
@@ -403,19 +402,6 @@ export default {
       quote: "Pedir orzamento agora",
       services: "Os meus servizos",
       pricing: "Ver plans e prezos",
-    },
-  },
-
-  cv: {
-    progress: "Progreso",
-    integrity: "System Integrity: 100%",
-    done: "DESCARGA COMPLETADA!",
-    themes: {
-      dev: ["npm install experience...", "git commit -m 'Senior Skills'", "Optimizando builds de React...", "Compilando TypeScript...", "Despregando a produción..."],
-      kratos: ["Afiando o Machado Leviatán...", "Invocando a ira espartana...", "Derrotando bugs mitolóxicos...", "Abrindo cofre lendario...", "Ragnarök detido."],
-      mario: ["Entrando na tubaxe...", "Recollendo 100 moedas...", "Saltando sobre os bugs...", "Rescatando o código...", "Power-up conseguido!"],
-      tlou: ["Escaneando a contorna...", "Fabricando solucións...", "Evitando erros infectados...", "Buscando a luz...", "Sincronizando rede..."],
-      cyber: ["Hackeando o mainframe...", "Saltando devasas...", "Subindo código neuronal...", "Desencriptando datos...", "Conexión establecida."],
     },
   },
 

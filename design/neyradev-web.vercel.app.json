@@ -1,0 +1,67 @@
+{
+  "source": "https://neyradev-web.vercel.app",
+  "tokens": {
+    "spacing": { "scale": [4, 8, 12, 16, 24, 32, 64, 96], "base_unit": 4 },
+    "typography": {
+      "families": ["ui-sans-serif (system stack)", "ui-monospace"],
+      "scale": [
+        { "role": "hero", "size": "96px", "weight": "900", "family": "ui-sans-serif" },
+        { "role": "section-heading", "size": "48px", "weight": "700", "family": "ui-sans-serif" },
+        { "role": "card-title", "size": "24px", "weight": "700", "family": "ui-sans-serif" },
+        { "role": "lead", "size": "20px", "weight": "400", "family": "ui-sans-serif" },
+        { "role": "body", "size": "14px", "weight": "400", "family": "ui-sans-serif" },
+        { "role": "micro-label", "size": "10px", "weight": "700", "family": "ui-monospace" }
+      ]
+    },
+    "colors": [
+      { "role": "background-light", "value": "#F9F9FD" },
+      { "role": "background-dark", "value": "#030014" },
+      { "role": "text-primary-light", "value": "#110F20" },
+      { "role": "text-secondary-light", "value": "#4A4763" },
+      { "role": "accent", "value": "#9333EA" },
+      { "role": "accent-text-light", "value": "#7E22CE" },
+      { "role": "decorative-accents", "value": "cyan #22D3EE, fuchsia #E879F9, pink #EC4899, indigo #6366F1" }
+    ],
+    "radius": ["4px", "16px", "24px", "9999px"],
+    "shadows": [
+      "0 0 10px rgba(168,85,247,0.5)",
+      "0 0 20px rgba(147,51,234,0.5)",
+      "0 25px 50px -12px rgba(0,0,0,0.25)"
+    ],
+    "image_ratios": [
+      { "usage": "project-card", "ratio": "~1.8:1 (405x224), screenshot at 40% opacity over gradient" },
+      { "usage": "avatar", "ratio": "1:1" }
+    ],
+    "grid": { "max_width": "1280px", "columns": 3, "gutter": "32px" }
+  },
+  "taste": [
+    {
+      "name": "Glow as the main depth signal",
+      "trigger": "When separating primary actions and featured cards from the page",
+      "decision": "Chose purple outer glows (0 0 10-35px rgba(168,85,247,.5-.8)) over neutral elevation shadows",
+      "reason": "A violet halo reads as 'tech' at a glance, but every glow competes with every other one, so nothing ends up looking primary",
+      "evidence": ["20 elements carry 0 0 10px rgba(168,85,247,.5)", "CTA hover glow 0 0 35px .8", "popular plan uses glow + animate-pulse"]
+    },
+    {
+      "name": "Many accents per screen",
+      "trigger": "When giving each service, plan and project its own identity",
+      "decision": "Chose a per-item hue (cyan, fuchsia, indigo, pink, blue, violet) over one brand accent",
+      "reason": "Variety signals range, but it removes the one color a visitor learns to follow to the next action",
+      "evidence": ["PLAN_ACCENT has 7 hue maps", "hero specialties in purple, cyan and pink", "3 gradient-text headings"]
+    },
+    {
+      "name": "Constant ambient motion",
+      "trigger": "When making a static portfolio feel alive",
+      "decision": "Chose always-on loops (particles, marquee, pulsing badges, typewriter, mouse-follow glow, custom cursor) over motion tied to user input",
+      "reason": "Loops grab attention on first view; on a page people read for minutes they compete with the content and with the CTAs",
+      "evidence": ["20 particles on infinite loops", "animate-pulse on badges, plan cards and blobs", "animate-ping ring on the chat button", "typewriter changes line width every 150ms"]
+    },
+    {
+      "name": "No defined typeface",
+      "trigger": "When choosing the type for a personal brand",
+      "decision": "Chose the platform system stack over a set brand face",
+      "reason": "Zero font bytes, but the brand renders differently on Windows, macOS and Android, and 96px/900 display text exaggerates those differences",
+      "evidence": ["607 elements use ui-sans-serif", "h1 96px / 900 / -2.4px", "letter-spacing 'normal' on every other heading"]
+    }
+  ]
+}
