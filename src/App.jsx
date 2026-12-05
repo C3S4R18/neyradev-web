@@ -119,7 +119,7 @@ const PROJECTS_META = [
     badge: "corporate",
     link: "#",
     gallery: [
-      "/img-proyectos/Ruag-Jornada-Banner.webp",
+      "/img-proyectos/Banner-Ruag-Jornada.png",
       "/img-proyectos/Ruag-Jornada-App1.webp",
       "/img-proyectos/Ruag-Jornada-App2.webp",
       "/img-proyectos/Ruag-Jornada-App3.webp",
