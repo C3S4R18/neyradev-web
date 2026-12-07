@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { MotionConfig } from 'framer-motion'
 import './index.css'
 import App from './App.jsx'
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')).render(
               no necesita banner de consentimiento. Hay que activarla también
               en el panel de Vercel; hasta entonces no envía nada. */}
           <Analytics />
+          <SpeedInsights />
         </CurrencyProvider>
       </I18nProvider>
     </ThemeProvider>
